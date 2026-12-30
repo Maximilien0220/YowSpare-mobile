@@ -37,7 +37,6 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-          cache: gradle
       # npm ci, pas npm install : on construit exactement ce que décrit le verrou.
       - run: npm ci
       - run: npm run typecheck
