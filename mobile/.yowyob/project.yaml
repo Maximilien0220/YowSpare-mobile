@@ -1,0 +1,48 @@
+project:
+  name: yowspare-mobile
+  type: mobile-expo
+  architecture: feature-sliced
+  standardVersion: 0.1.0
+  blueprint: mobile-expo
+  blueprintVersion: 0.1.0
+  repository:
+    organization: yowyob
+    branch: main
+
+runtime:
+  language: typescript
+  node: 22
+  framework: expo
+  buildTool: npm
+
+stack:
+  ui: expo-router
+  state: tanstack-query
+  styling: yowyob-theme
+  deployment: eas
+
+infrastructure:
+  network: yowyob
+  capabilities:
+    postgresql: disabled
+    redis: disabled
+    kafka: disabled
+    elasticsearch: disabled
+    minio: disabled
+deployment:
+  mode: apk
+  channel: telechargement-direct
+  artifact: eas build --platform android --profile production
+
+kernel:
+  enabled: true
+  baseUrl: https://spare-dev.yowyob.com
+  access: bff
+  consumedServices:
+    - AUTH
+    - ACTOR
+    - ORGANIZATION
+    - FILE
+    - PRODUCT
+    - INVENTORY
+    - COMMERCIAL

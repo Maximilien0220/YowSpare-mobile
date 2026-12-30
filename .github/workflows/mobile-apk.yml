@@ -1,0 +1,54 @@
+name: Application mobile
+
+on:
+  push:
+    branches: [mobile]
+    paths:
+      - "mobile/**"
+      - ".github/workflows/mobile-apk.yml"
+  pull_request:
+    paths:
+      - "mobile/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: mobile
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      # npm ci, pas npm install : on construit exactement ce que décrit le verrou.
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx expo prebuild --platform android --no-install
+      - name: Construire l'APK
+        working-directory: mobile/android
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=armeabi-v7a,arm64-v8a
+      - run: cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/YowSpare.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: YowSpare-apk
+          path: ${{ runner.temp }}/YowSpare.apk
+          retention-days: 30
