@@ -1,0 +1,51 @@
+# YowSpare mobile
+
+Application Android de YowSpare, en React Native (Expo). Elle suit le modèle `mobile-expo` de
+DevStarter et appelle directement le noyau Yowyob avec le jeton de la personne connectée.
+
+Les règles à respecter sont dans [docs/conditions-application-mobile.md](docs/conditions-application-mobile.md).
+
+## Fonctions
+
+- Accueil : ce qui demande une action dans l'agence, puis les pièces à réapprovisionner.
+- Stock : recherche, filtres, fiche de pièce, emplacement, seuils et historique.
+- Scanner : code-barres ou référence, vers la fiche de la pièce.
+- Mouvements : entrée, sortie et transfert, y compris sans réseau.
+- Demandes de matériel : création, approbation, refus, remise des pièces.
+- Achats : commandes, réception partielle ou complète, entrée en stock, fournisseurs.
+- Compte : agence, organisation, langue (français, anglais), affichage clair ou sombre.
+
+## Démarrer
+
+```bash
+cd mobile
+cp .env.example .env
+npm install
+npx expo run:android
+```
+
+Expo Go ne convient pas : la connexion utilise un module natif du projet (`modules/loopback`).
+
+## Vérifier
+
+```bash
+npm run typecheck
+npm test
+```
+
+## Produire l'APK
+
+Le workflow « Application mobile » le construit à chaque envoi sur la branche `mobile`. Il se
+télécharge depuis la page de l'exécution. L'identifiant du client public se règle par la variable de
+dépôt `KERNEL_CLIENT_ID`.
+
+## Organisation
+
+| Dossier | Contenu |
+| --- | --- |
+| `app/` | Écrans, un fichier par adresse |
+| `src/kernel/` | Appels au noyau, erreurs, en-têtes |
+| `src/features/` | Session, stock, mouvements, demandes, achats, données d'exemple |
+| `src/ui/`, `src/theme/`, `src/i18n/` | Composants, couleurs, textes |
+| `modules/loopback/` | Réception du retour de connexion sur 127.0.0.1 |
+| `tests/` | Règles métier et reprise après coupure |

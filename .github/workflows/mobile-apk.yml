@@ -26,6 +26,9 @@ jobs:
   apk:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    env:
+      # Identifiant du client public, qui n'est pas un secret.
+      EXPO_PUBLIC_KERNEL_CLIENT_ID: ${{ vars.KERNEL_CLIENT_ID || 'yowspare-mobile' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
