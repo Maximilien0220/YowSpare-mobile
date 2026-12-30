@@ -36,8 +36,9 @@ deployment:
 
 kernel:
   enabled: true
-  baseUrl: https://spare-dev.yowyob.com
-  access: bff
+  baseUrl: https://kernel-core.yowyob.com
+  clientId: yowspare-mobile
+  clientType: public
   consumedServices:
     - AUTH
     - ACTOR
