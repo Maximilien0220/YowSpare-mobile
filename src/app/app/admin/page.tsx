@@ -229,7 +229,6 @@ export default function AdminPage() {
  type: "HQ",
  address: "",
  city: "",
- timezone: "",
  headquarter: false,
  });
 
@@ -325,7 +324,7 @@ export default function AdminPage() {
  };
 
  const hasHeadquarter = useMemo(() => {
- return (agencies || []).some((a) => !!a.isHeadquarter && a.isActive !== false);
+ return (agencies || []).some((a) => !!a.isHeadquarter && a.active !== false);
  }, [agencies]);
 
  const loadAll = async () => {
@@ -411,7 +410,7 @@ export default function AdminPage() {
  const filteredAgencies = useMemo(() => {
  if (!q) return agencies;
  return agencies.filter((a) => {
- const hay = `${a.name || ""} ${a.type || ""} ${a.city || ""} ${a.address || ""} ${a.timezone || ""}`.toLowerCase();
+ const hay = `${a.name || ""} ${a.type || ""} ${a.city || ""} ${a.address || ""}`.toLowerCase();
  return hay.includes(q);
  });
  }, [agencies, q]);
@@ -502,7 +501,6 @@ export default function AdminPage() {
  type: hasHeadquarter ? "OFFICE" : "HQ",
  address: "",
  city: "",
- timezone: "",
  headquarter: false,
  });
  setAgencyModalOpen(true);
@@ -512,10 +510,9 @@ export default function AdminPage() {
  setEditingAgency(agency);
  setAgencyForm({
  name: agency.name || "",
- type: agency.type || "HQ",
+ type: agency.isHeadquarter ? "HQ" : agency.type || "OFFICE",
  address: agency.address || "",
  city: agency.city || "",
- timezone: agency.timezone || "",
  headquarter: !!agency.isHeadquarter,
  });
  setAgencyModalOpen(true);
@@ -543,6 +540,7 @@ export default function AdminPage() {
  .toUpperCase()
  .slice(0, 24);
  const payload: AgencyRequest = {
+ ...editingAgency,
  code:
  editingAgency?.code ||
  `${generatedCode || "AGENCY"}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`,
@@ -550,7 +548,6 @@ export default function AdminPage() {
  type: agencyForm.type?.trim() || undefined,
  address: agencyForm.address?.trim() || undefined,
  city: agencyForm.city?.trim() || undefined,
- timezone: agencyForm.timezone?.trim() || undefined,
  headquarter: !!agencyForm.headquarter,
  };
  if (editingAgency?.id) {
@@ -563,23 +560,44 @@ export default function AdminPage() {
  setAgencyModalOpen(false);
  await loadAll();
  } catch (err) {
- setToast({ tone: "error", message: t("app.admin.agency.toast.error") });
+ setToast({ tone: "error", message: err instanceof Error && err.message
+ ? err.message : t("app.admin.agency.toast.error") });
  } finally {
  setAgencySaving(false);
  }
  };
 
- const deleteAgency = async (agency: Agency) => {
+ const activeHeadquarterCount = (agencies || []).filter(
+ (a) => !!a.isHeadquarter && a.active !== false,
+ ).length;
+
+ // The organization API has no agency deletion: an agency is deactivated, which keeps its history.
+ const toggleAgencyActive = async (agency: Agency) => {
  if (!isAdmin || !agency.id) return;
- const ok = window.confirm(t("app.admin.agency.confirmDelete"));
- if (!ok) return;
+ const deactivating = agency.active !== false;
+ if (deactivating && agency.isHeadquarter && activeHeadquarterCount <= 1) {
+ setToast({ tone: "error", message: t("app.admin.agency.hqCannotDeactivate") });
+ return;
+ }
+ if (deactivating && !window.confirm(t("app.admin.agency.confirmDeactivate"))) return;
  setToast(null);
  try {
- await AgenciesService.deleteAgency(agency.id);
- setToast({ tone: "success", message: t("app.admin.agency.toast.deleted") });
+ await AgenciesService.updateAgency(agency.id, {
+ ...agency,
+ active: !deactivating,
+ // An inactive site cannot remain a headquarters.
+ headquarter: deactivating ? false : !!agency.isHeadquarter,
+ });
+ setToast({
+ tone: "success",
+ message: t(deactivating ? "app.admin.agency.toast.deactivated" : "app.admin.agency.toast.reactivated"),
+ });
  await loadAll();
- } catch (err) {
- setToast({ tone: "error", message: t("app.admin.agency.toast.error") });
+ } catch {
+ setToast({
+ tone: "error",
+ message: t(deactivating ? "app.admin.agency.toast.deactivateError" : "app.admin.agency.toast.reactivateError"),
+ });
  }
  };
 
@@ -1100,11 +1118,15 @@ export default function AdminPage() {
  <div className="min-w-0">
  <div className="truncate font-medium">{a.name || "—"}</div>
  <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
- <span>{a.type || "—"}</span>
+ <span>{a.isHeadquarter ? t("app.admin.agency.type.hq") : a.type || "—"}</span>
+ {a.active === false ? (
+ <>
+ <span className="opacity-60">•</span>
+ <span className="font-medium text-amber-600">{t("app.admin.agency.status.inactive")}</span>
+ </>
+ ) : null}
  <span className="opacity-60">•</span>
  <span>{a.city || "—"}</span>
- <span className="opacity-60">•</span>
- <span className="truncate">{a.timezone || "—"}</span>
  </div>
  </div>
  <div className="flex items-center gap-2">
@@ -1122,17 +1144,23 @@ export default function AdminPage() {
  </button>
  <button
  type="button"
- onClick={() => void deleteAgency(a)}
+ onClick={() => void toggleAgencyActive(a)}
  disabled={!isAdmin}
- className="ys-icon-btn-delete"
- aria-label={t("app.admin.delete")}
+ className={a.active === false ? "ys-icon-btn-edit" : "ys-icon-btn-delete"}
+ aria-label={t(a.active === false ? "app.admin.agency.reactivate" : "app.admin.agency.deactivate")}
+ title={t(a.active === false ? "app.admin.agency.reactivate" : "app.admin.agency.deactivate")}
  >
+ {a.active === false ? (
  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6">
- <path d="M4 7h16" strokeLinecap="round" />
- <path d="M10 11v6M14 11v6" strokeLinecap="round" />
- <path d="M6 7l1 14h10l1-14" strokeLinecap="round" />
- <path d="M9 7V4h6v3" strokeLinecap="round" />
+ <path d="M4 12a8 8 0 1 0 2.3-5.6" strokeLinecap="round" />
+ <path d="M4 4v4h4" strokeLinecap="round" strokeLinejoin="round" />
  </svg>
+ ) : (
+ <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6">
+ <circle cx="12" cy="12" r="8" />
+ <path d="M6.5 6.5l11 11" strokeLinecap="round" />
+ </svg>
+ )}
  </button>
  </div>
  </div>
@@ -1646,7 +1674,7 @@ export default function AdminPage() {
  setAgencyForm((p) => ({ ...p, type: "OFFICE" }));
  return;
  }
- setAgencyForm((p) => ({ ...p, type: next }));
+ setAgencyForm((p) => ({ ...p, type: next, headquarter: next === "HQ" }));
  }}
  className="ys-input mt-1"
  >
@@ -1654,8 +1682,10 @@ export default function AdminPage() {
  HQ
  </option>
  <option value="WAREHOUSE">WAREHOUSE</option>
- <option value="POS">POS</option>
  <option value="OFFICE">OFFICE</option>
+ {agencyForm.type && !["HQ", "WAREHOUSE", "OFFICE"].includes(agencyForm.type) ? (
+ <option value={agencyForm.type}>{agencyForm.type}</option>
+ ) : null}
  </select>
  </div>
  <div>
@@ -1675,15 +1705,6 @@ export default function AdminPage() {
  className="ys-input mt-1"
  />
  </div>
- <div>
- <label className="text-xs font-semibold text-muted-foreground ">{t("app.admin.agency.fields.timezone")}</label>
- <input
- value={agencyForm.timezone || ""}
- onChange={(e) => setAgencyForm((p) => ({ ...p, timezone: e.target.value }))}
- placeholder="UTC or Europe/Paris"
- className="ys-input mt-1"
- />
- </div>
  <label className="flex items-center gap-2 text-sm text-foreground ">
  <input
  type="checkbox"
@@ -1695,7 +1716,12 @@ export default function AdminPage() {
  setAgencyForm((p) => ({ ...p, headquarter: false }));
  return;
  }
- setAgencyForm((p) => ({ ...p, headquarter: e.target.checked }));
+ const checked = e.target.checked;
+ setAgencyForm((p) => ({
+ ...p,
+ headquarter: checked,
+ type: checked ? "HQ" : p.type === "HQ" ? "OFFICE" : p.type,
+ }));
  }}
  />
  {t("app.admin.agency.fields.hq")}

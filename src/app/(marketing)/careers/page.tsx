@@ -5,6 +5,15 @@ import Link from "next/link";
 import { useState } from "react";
 
 import MarketingPageHero from "@/components/MarketingPageHero";
+import { Reveal3D } from "@/components/landing/LandingMotion";
+import MarketingSection, {
+  MarketingCard,
+  MarketingCtaPanel,
+  MarketingHeading,
+  marketingPrimaryButton,
+  marketingSecondaryButton,
+} from "@/components/marketing/MarketingSection";
+import { YOWSPARE_CONTACT_EMAIL } from "@/lib/company";
 import { useT } from "@/components/i18n/useT";
 import { withAppBasePath } from "@/lib/basePath";
 
@@ -372,7 +381,6 @@ export default function CareersPage() {
   return (
     <div className="w-full bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <MarketingPageHero
-        eyebrow={content.heroLabel as string}
         title={content.heroTitle as string}
         body={content.heroBody as string}
         align="left"
@@ -380,13 +388,13 @@ export default function CareersPage() {
           <>
             <a
               href="#opportunities"
-              className="inline-flex min-h-11 items-center rounded-md bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+              className={marketingPrimaryButton}
             >
               {content.explore as string}
             </a>
             <a
               href="#hiring-process"
-              className="inline-flex min-h-11 items-center rounded-md border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+              className={marketingSecondaryButton}
             >
               {content.processLink as string}
             </a>
@@ -406,60 +414,54 @@ export default function CareersPage() {
         }
       />
 
-      <main>
-        <section className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
-          <div className="max-w-3xl">
-            <h2 className="text-3xl font-semibold text-slate-950 dark:text-white">{content.missionTitle as string}</h2>
-            <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">{content.missionBody as string}</p>
-          </div>
-          <div className="mt-10 grid border-y border-slate-200 sm:grid-cols-2 lg:grid-cols-4 dark:border-slate-800">
-            {(content.missionItems as Array<{ number: string; title: string; body: string }>).map((item, index) => (
-              <article
-                key={item.number}
-                className={`py-6 sm:px-6 ${index > 0 ? "border-t border-slate-200 sm:border-t-0 sm:[&:nth-child(2n+1)]:border-l-0 sm:[&:nth-child(n+3)]:border-t lg:border-l lg:[&:nth-child(n+3)]:border-t-0 dark:border-slate-800" : "sm:pl-0"}`}
+      <MarketingSection title={content.missionTitle as string} intro={<p>{content.missionBody as string}</p>}>
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {(content.missionItems as Array<{ number: string; title: string; body: string }>).map((item, index) => (
+            <MarketingCard key={item.number} index={item.number} title={item.title} delay={index * 70}>
+              <p>{item.body}</p>
+            </MarketingCard>
+          ))}
+        </div>
+      </MarketingSection>
+
+      <MarketingSection id="hiring-process" tone="tint">
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)]">
+          <Reveal3D>
+            <MarketingHeading title={content.principlesTitle as string} intro={<p>{content.principlesBody as string}</p>} />
+          </Reveal3D>
+          <div className="grid gap-4">
+            {(content.principles as Array<{ title: string; body: string }>).map((principle, index) => (
+              <Reveal3D
+                key={principle.title}
+                delay={index * 60}
+                className="grid gap-2 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-6 dark:border-slate-800 dark:bg-slate-900"
               >
-                <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{item.number}</p>
-                <h3 className="mt-3 text-lg font-semibold text-slate-950 dark:text-white">{item.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{item.body}</p>
-              </article>
+                <h3 className="font-semibold text-slate-950 dark:text-white">{principle.title}</h3>
+                <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">{principle.body}</p>
+              </Reveal3D>
             ))}
           </div>
-        </section>
+        </div>
+      </MarketingSection>
 
-        <section className="border-y border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40">
-          <div className="mx-auto max-w-6xl px-6 py-16 lg:px-8">
-            <div className="grid gap-12 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)]">
-              <div>
-                <h2 className="text-3xl font-semibold text-slate-950 dark:text-white">{content.principlesTitle as string}</h2>
-                <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">{content.principlesBody as string}</p>
-              </div>
-              <div className="border-t border-slate-200 dark:border-slate-800">
-                {(content.principles as Array<{ title: string; body: string }>).map((principle) => (
-                  <article key={principle.title} className="grid gap-2 border-b border-slate-200 py-5 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-6 dark:border-slate-800">
-                    <h3 className="font-semibold text-slate-950 dark:text-white">{principle.title}</h3>
-                    <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">{principle.body}</p>
-                  </article>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="opportunities" className="scroll-mt-20 mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
-          <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{content.opportunitiesLabel as string}</p>
-          <div className="mt-3 grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-            <div className="max-w-3xl">
-              <h2 className="text-3xl font-semibold text-slate-950 dark:text-white">{content.opportunitiesTitle as string}</h2>
-              <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">{content.opportunitiesBody as string}</p>
-            </div>
-            <aside className="rounded-lg border border-blue-200 bg-blue-50 p-5 dark:border-blue-900 dark:bg-blue-950/30">
-              <p className="text-xs font-semibold uppercase text-blue-700 dark:text-blue-400">{content.statusLabel as string}</p>
+      <section id="opportunities" className="scroll-mt-20 bg-white dark:bg-slate-950">
+        <div className="mx-auto max-w-7xl px-6 py-20 lg:px-8 lg:py-24">
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+            <Reveal3D>
+              <MarketingHeading
+                title={content.opportunitiesLabel as string}
+                subtitle={content.opportunitiesTitle as string}
+                intro={<p>{content.opportunitiesBody as string}</p>}
+              />
+            </Reveal3D>
+            <Reveal3D delay={100} className="rounded-2xl border border-blue-100 bg-[#f6f9fc] p-5 dark:border-slate-800 dark:bg-slate-900">
+              <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{content.statusLabel as string}</p>
               <p className="mt-2 font-semibold text-slate-950 dark:text-white">{content.statusValue as string}</p>
               <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{content.statusNote as string}</p>
-            </aside>
+            </Reveal3D>
           </div>
 
-          <div className="mt-10 flex flex-wrap items-end justify-between gap-5 border-b border-slate-200 pb-5 dark:border-slate-800">
+          <div className="mt-12 flex flex-wrap items-end justify-between gap-5">
             <div>
               <label htmlFor="careers-team" className="text-sm font-semibold text-slate-900 dark:text-white">
                 {content.teamFilter as string}
@@ -468,7 +470,7 @@ export default function CareersPage() {
                 id="careers-team"
                 value={activeTeam}
                 onChange={(event) => setActiveTeam(event.target.value)}
-                className="mt-2 min-h-11 w-full min-w-56 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 sm:w-auto dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                className="mt-2 block min-h-11 w-full min-w-56 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 sm:w-auto dark:border-slate-700 dark:bg-slate-900 dark:text-white"
               >
                 <option value="all">{content.allTeams as string}</option>
                 {teams.map((team) => (
@@ -483,27 +485,45 @@ export default function CareersPage() {
             </p>
           </div>
 
-          <div className="border-b border-slate-200 dark:border-slate-800">
+          <div className="mt-6 grid gap-4">
             {visibleProfiles.map((profile) => {
               const team = teams.find((item) => item.id === profile.teamId);
               const subject = encodeURIComponent(`YowSpare talent network: ${profile.title[language]}`);
 
               return (
-                <details key={profile.id} className="border-b border-slate-200 last:border-b-0 dark:border-slate-800">
-                  <summary className="cursor-pointer py-7 text-slate-950 marker:text-blue-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600 dark:text-white">
-                    <span className="ml-2 inline-flex max-w-[calc(100%_-_2rem)] flex-col align-top">
-                      <span className="text-xs font-semibold uppercase text-blue-700 dark:text-blue-400">{team?.name[language]}</span>
-                      <span className="mt-1 text-xl font-semibold leading-8">{profile.title[language]}</span>
-                      <span className="mt-2 max-w-3xl text-sm font-normal leading-6 text-slate-500 dark:text-slate-400">
+                <details
+                  key={profile.id}
+                  className="group rounded-2xl border border-slate-200 bg-white transition open:border-blue-200 open:shadow-[0_18px_50px_-30px_rgba(37,99,235,0.45)] hover:border-blue-200 dark:border-slate-800 dark:bg-slate-900"
+                >
+                  <summary className="flex cursor-pointer list-none items-start justify-between gap-6 p-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 [&::-webkit-details-marker]:hidden">
+                    <span className="min-w-0">
+                      <span className="text-sm font-semibold text-blue-700 dark:text-blue-400">{team?.name[language]}</span>
+                      <span className="mt-1 block text-xl font-semibold text-slate-950 dark:text-white">{profile.title[language]}</span>
+                      <span className="mt-2 block max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-400">
                         {profile.summary[language]}
                       </span>
-                      <span className="mt-3 text-sm font-medium text-slate-700 dark:text-slate-300">
-                        {profile.expertise[language].join(" · ")}
+                      <span className="mt-4 flex flex-wrap gap-2">
+                        {profile.expertise[language].map((skill) => (
+                          <span
+                            key={skill}
+                            className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                          >
+                            {skill}
+                          </span>
+                        ))}
                       </span>
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition group-open:rotate-180 group-open:border-blue-300 group-open:text-blue-600 dark:border-slate-700"
+                    >
+                      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2}>
+                        <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
                     </span>
                   </summary>
 
-                  <div className="grid gap-8 pb-8 pl-7 pr-2 md:grid-cols-2 sm:pl-9">
+                  <div className="grid gap-8 border-t border-slate-100 p-6 md:grid-cols-2 dark:border-slate-800">
                     <div>
                       <h3 className="text-sm font-semibold text-slate-950 dark:text-white">{content.outcomes as string}</h3>
                       <ul className="mt-4 space-y-3 pl-5 text-sm leading-6 text-slate-600 dark:text-slate-300">
@@ -521,12 +541,7 @@ export default function CareersPage() {
                       </ul>
                     </div>
                     <div className="md:col-span-2">
-                      <p className="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">{content.expertise as string}</p>
-                      <p className="mt-2 text-sm text-slate-700 dark:text-slate-200">{profile.expertise[language].join(", ")}</p>
-                      <a
-                        href={`mailto:tdjotio@gmail.com?subject=${subject}`}
-                        className="mt-5 inline-flex min-h-11 items-center rounded-md bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-                      >
+                      <a href={`mailto:${YOWSPARE_CONTACT_EMAIL}?subject=${subject}`} className={marketingPrimaryButton}>
                         {content.expressInterest as string}
                       </a>
                     </div>
@@ -535,56 +550,50 @@ export default function CareersPage() {
               );
             })}
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section className="mx-auto max-w-6xl px-6 py-16 lg:px-8">
-          <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.7fr)]">
-            <div>
-              <h2 className="text-2xl font-semibold text-slate-950 dark:text-white">{content.candidateTitle as string}</h2>
-              <ul className="mt-6 space-y-4 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                {(content.candidateItems as string[]).map((item) => (
-                  <li key={item} className="grid grid-cols-[1rem_minmax(0,1fr)] gap-3">
-                    <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 rounded-full bg-blue-600" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <aside className="rounded-lg border border-slate-200 p-6 dark:border-slate-800">
-              <h2 className="text-lg font-semibold text-slate-950 dark:text-white">{content.safetyTitle as string}</h2>
-              <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{content.safetyBody as string}</p>
-              <Link href="/privacy" className="mt-5 inline-block text-sm font-semibold text-blue-700 hover:underline dark:text-blue-400">
-                {content.privacyAction as string}
-              </Link>
-            </aside>
-          </div>
-        </section>
+      <MarketingSection tone="tint">
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.7fr)] lg:items-start">
+          <Reveal3D>
+            <MarketingHeading title={content.candidateTitle as string} />
+            <ul className="mt-6 space-y-4 text-base leading-7 text-slate-600 dark:text-slate-300">
+              {(content.candidateItems as string[]).map((item) => (
+                <li key={item} className="flex gap-3">
+                  <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white">
+                    <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth={2.5}>
+                      <path d="M20 6 9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </Reveal3D>
+          <Reveal3D delay={100} className="rounded-2xl border border-amber-200 bg-amber-50 p-6 dark:border-amber-900/50 dark:bg-amber-950/20">
+            <h3 className="text-lg font-semibold text-slate-950 dark:text-white">{content.safetyTitle as string}</h3>
+            <p className="mt-3 text-sm leading-6 text-slate-700 dark:text-slate-300">{content.safetyBody as string}</p>
+            <Link href="/privacy" className="mt-5 inline-block text-sm font-semibold text-blue-700 hover:underline dark:text-blue-400">
+              {content.privacyAction as string}
+            </Link>
+          </Reveal3D>
+        </div>
+      </MarketingSection>
 
-        <section className="mx-auto max-w-6xl px-6 pb-16 lg:px-8 lg:pb-20">
-          <div className="rounded-lg border border-blue-700 bg-blue-700 px-6 py-8 text-white dark:border-blue-600 dark:bg-blue-800 sm:px-8">
-            <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
-              <div>
-                <h2 className="text-2xl font-semibold">{content.applyTitle as string}</h2>
-                <p className="mt-3 max-w-2xl text-sm leading-6 text-blue-100">{content.applyBody as string}</p>
-              </div>
-              <div className="flex flex-wrap gap-3">
-                <a
-                  href="mailto:tdjotio@gmail.com?subject=YowSpare%20talent%20network"
-                  className="inline-flex min-h-11 items-center rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                >
-                  {content.applyAction as string}
-                </a>
-                <Link
-                  href="/contact"
-                  className="inline-flex min-h-11 items-center rounded-md border border-blue-300 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                >
-                  {content.contactAction as string}
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-      </main>
+      <MarketingCtaPanel
+        title={content.applyTitle as string}
+        body={<p>{content.applyBody as string}</p>}
+        actions={
+          <>
+            <a href={`mailto:${YOWSPARE_CONTACT_EMAIL}?subject=YowSpare%20talent%20network`} className={marketingPrimaryButton}>
+              {content.applyAction as string}
+            </a>
+            <Link href="/contact" className={marketingSecondaryButton}>
+              {content.contactAction as string}
+            </Link>
+          </>
+        }
+      />
     </div>
   );
 }

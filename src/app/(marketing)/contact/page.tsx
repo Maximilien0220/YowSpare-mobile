@@ -6,7 +6,13 @@ import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { useT } from "@/components/i18n/useT";
 import MarketingPageHero from "@/components/MarketingPageHero";
 import MarketingReveal from "@/components/MarketingReveal";
-import { YOWSPARE_CONTACT_EMAIL } from "@/lib/company";
+import { MarketingCtaPanel, marketingPrimaryButton } from "@/components/marketing/MarketingSection";
+import {
+  YOWSPARE_COMPANY_ADDRESS,
+  YOWSPARE_CONTACT_EMAIL,
+  YOWSPARE_CONTACT_PHONE,
+  YOWSPARE_CONTACT_PHONE_HREF,
+} from "@/lib/company";
 
 type Language = "en" | "fr";
 
@@ -67,6 +73,8 @@ const copy = {
     preparedTitle: "Your email application should now be open.",
     preparedBody: "Review the recipient and message, then send it from your email account.",
     fallback: "If no email application opened, write directly to",
+    phoneLabel: "Phone",
+    addressLabel: "Address",
     routesTitle: "Official contact",
     routesBody: "All requests are received through the official address and triaged according to their subject.",
     routes: [
@@ -122,6 +130,8 @@ const copy = {
     preparedTitle: "Votre application de messagerie devrait maintenant être ouverte.",
     preparedBody: "Vérifiez le destinataire et le contenu, puis envoyez le message depuis votre compte.",
     fallback: "Si aucune application ne s'est ouverte, écrivez directement à",
+    phoneLabel: "Téléphone",
+    addressLabel: "Adresse",
     routesTitle: "Contact officiel",
     routesBody: "Toutes les demandes sont reçues à l'adresse officielle puis orientées selon leur objet.",
     routes: [
@@ -214,17 +224,16 @@ export default function ContactPage() {
   return (
     <div className="w-full bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <MarketingPageHero
-        eyebrow={content.label as string}
         title={content.title as string}
         body={content.introduction as string}
         align="left"
         compact
       />
 
-      <main className="bg-[#eef5f7] dark:bg-slate-900">
-        <div className="mx-auto max-w-7xl px-6 py-20 lg:px-8 lg:py-28">
+      <section className="border-y border-blue-100/70 bg-[#f6f9fc] dark:border-slate-800 dark:bg-slate-900/40">
+        <div className="mx-auto max-w-7xl px-6 py-20 lg:px-8 lg:py-24">
         <MarketingReveal className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <section aria-labelledby="contact-form-title" className="rounded-lg bg-white p-6 shadow-[0_24px_70px_rgba(15,23,42,0.08)] dark:bg-slate-950 sm:p-10">
+          <section aria-labelledby="contact-form-title" className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_24px_70px_-30px_rgba(15,23,42,0.25)] dark:border-slate-800 dark:bg-slate-950 sm:p-10">
             <h2 id="contact-form-title" className="text-2xl font-semibold text-slate-950 dark:text-white">
               {content.formTitle as string}
             </h2>
@@ -317,7 +326,7 @@ export default function ContactPage() {
               <button
                 type="submit"
                 aria-describedby="contact-form-note"
-                className="mt-5 inline-flex min-h-11 items-center rounded-md bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                className={`mt-5 ${marketingPrimaryButton}`}
               >
                 {content.prepare as string}
               </button>
@@ -339,7 +348,7 @@ export default function ContactPage() {
           </section>
 
           <aside>
-            <div className="lg:sticky lg:top-24">
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 lg:sticky lg:top-24 dark:border-slate-800 dark:bg-slate-950">
               <h2 className="text-lg font-semibold text-slate-950 dark:text-white">{content.routesTitle as string}</h2>
               <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{content.routesBody as string}</p>
               <div className="mt-8 space-y-7">
@@ -353,15 +362,29 @@ export default function ContactPage() {
                   </section>
                 ))}
               </div>
+              <dl className="mt-7 space-y-3 border-t border-slate-200 pt-6 text-sm dark:border-slate-800">
+                <div>
+                  <dt className="text-slate-500 dark:text-slate-400">{content.phoneLabel as string}</dt>
+                  <dd>
+                    <a href={YOWSPARE_CONTACT_PHONE_HREF} className="font-semibold text-slate-950 hover:text-blue-700 dark:text-white">
+                      {YOWSPARE_CONTACT_PHONE}
+                    </a>
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-slate-500 dark:text-slate-400">{content.addressLabel as string}</dt>
+                  <dd className="font-semibold text-slate-950 dark:text-white">{YOWSPARE_COMPANY_ADDRESS}</dd>
+                </div>
+              </dl>
             </div>
           </aside>
         </MarketingReveal>
 
-        <MarketingReveal className="mt-20 grid gap-12 bg-slate-950 p-7 text-white lg:grid-cols-2 lg:p-10">
-          <div>
-            <h2 className="text-xl font-semibold text-white">{content.supportTitle as string}</h2>
-            <p className="mt-3 text-sm leading-6 text-slate-300">{content.supportBody as string}</p>
-            <ul className="mt-5 space-y-3 text-sm leading-6 text-slate-300">
+        <MarketingReveal className="mt-10 grid gap-6 lg:grid-cols-2">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 dark:border-slate-800 dark:bg-slate-950">
+            <h2 className="text-xl font-semibold text-slate-950 dark:text-white">{content.supportTitle as string}</h2>
+            <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{content.supportBody as string}</p>
+            <ul className="mt-5 space-y-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
               {(content.supportItems as string[]).map((item) => (
                 <li key={item} className="grid grid-cols-[1rem_minmax(0,1fr)] gap-3">
                   <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 rounded-full bg-blue-600" />
@@ -370,34 +393,28 @@ export default function ContactPage() {
               ))}
             </ul>
           </div>
-          <aside className="lg:pl-10">
-            <h2 className="text-lg font-semibold text-white">{content.safetyTitle as string}</h2>
-            <p className="mt-3 text-sm leading-6 text-slate-300">{content.safetyBody as string}</p>
+          <aside className="rounded-2xl border border-amber-200 bg-amber-50 p-6 sm:p-8 dark:border-amber-900/50 dark:bg-amber-950/20">
+            <h2 className="text-lg font-semibold text-slate-950 dark:text-white">{content.safetyTitle as string}</h2>
+            <p className="mt-3 text-sm leading-6 text-slate-700 dark:text-slate-300">{content.safetyBody as string}</p>
             <div className="mt-5 flex flex-wrap gap-x-5 gap-y-3 text-sm font-semibold">
-              <Link href="/help" className="text-blue-300 hover:underline">{content.helpAction as string}</Link>
-              <Link href="/privacy" className="text-blue-300 hover:underline">{content.privacyAction as string}</Link>
+              <Link href="/help" className="text-blue-700 hover:underline dark:text-blue-400">{content.helpAction as string}</Link>
+              <Link href="/privacy" className="text-blue-700 hover:underline dark:text-blue-400">{content.privacyAction as string}</Link>
             </div>
           </aside>
         </MarketingReveal>
 
         </div>
-        <section className="bg-blue-700 px-6 py-20 text-white lg:py-24">
-          <div className="mx-auto max-w-6xl">
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
-            <div>
-              <h2 className="text-2xl font-semibold">{content.enterpriseTitle as string}</h2>
-              <p className="mt-3 max-w-2xl text-sm leading-6 text-blue-100">{content.enterpriseBody as string}</p>
-            </div>
-            <a
-              href={`mailto:${YOWSPARE_CONTACT_EMAIL}?subject=YowSpare%20enterprise%20evaluation`}
-              className="inline-flex min-h-11 items-center justify-center rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-            >
-              {content.enterpriseAction as string}
-            </a>
-          </div>
-          </div>
-        </section>
-      </main>
+      </section>
+
+      <MarketingCtaPanel
+        title={content.enterpriseTitle as string}
+        body={<p>{content.enterpriseBody as string}</p>}
+        actions={
+          <a href={`mailto:${YOWSPARE_CONTACT_EMAIL}?subject=YowSpare%20enterprise%20evaluation`} className={marketingPrimaryButton}>
+            {content.enterpriseAction as string}
+          </a>
+        }
+      />
     </div>
   );
 }

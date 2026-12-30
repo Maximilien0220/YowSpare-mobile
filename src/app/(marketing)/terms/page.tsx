@@ -5,6 +5,7 @@ import Link from "next/link";
 import LegalDocumentHero from "@/components/LegalDocumentHero";
 import MarketingReveal from "@/components/MarketingReveal";
 import { useT } from "@/components/i18n/useT";
+import { YOWSPARE_CONTACT_EMAIL } from "@/lib/company";
 
 type TermsSection = {
   id: string;
@@ -412,7 +413,6 @@ export default function TermsPage() {
   return (
     <div className="w-full bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <LegalDocumentHero
-        eyebrow={content.label}
         title={content.title}
         introduction={content.introduction}
       />
@@ -437,7 +437,7 @@ export default function TermsPage() {
             </nav>
           </aside>
 
-          <main className="min-w-0">
+          <article className="min-w-0">
             <MarketingReveal className="border-y border-slate-200 py-8 dark:border-slate-800">
               <h2 className="text-2xl font-semibold text-slate-950 dark:text-white">{content.overviewTitle}</h2>
               <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{content.overviewBody}</p>
@@ -504,14 +504,14 @@ export default function TermsPage() {
               <h2 className="text-xl font-semibold text-slate-950 dark:text-white">{content.contactTitle}</h2>
               <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">{content.contactBody}</p>
               <a
-                href="mailto:tdjotio@gmail.com"
+                href={`mailto:${YOWSPARE_CONTACT_EMAIL}`}
                 className="mt-6 inline-flex min-h-11 items-center rounded-md bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
               >
                 {content.contactAction}
               </a>
-              <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">tdjotio@gmail.com</p>
+              <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">{YOWSPARE_CONTACT_EMAIL}</p>
             </section>
-          </main>
+          </article>
         </div>
       </div>
     </div>

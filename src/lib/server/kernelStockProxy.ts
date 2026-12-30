@@ -94,10 +94,45 @@ const callKernel = async (
     redirect: "manual",
   });
   const contentType = response.headers.get("content-type") || "";
-  const payload = contentType.includes("application/json")
+  const payload = response.status === 204 ? null : contentType.includes("application/json")
     ? await response.json()
     : await response.text();
   return { payload, response };
+};
+
+// An absent legacy route, as opposed to a permission failure or a missing entity.
+const isAbsentRoute = (result: { payload: unknown; response: Response }) => {
+  const detail = isObject(result.payload)
+    ? String(result.payload.message ?? result.payload.detail ?? "")
+    : String(result.payload);
+  return result.response.status === 404 && detail.includes("No static resource");
+};
+
+const toNumberOrNull = (value: unknown) => {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "string" && value.trim() && Number.isFinite(Number(value))) return Number(value);
+  return null;
+};
+
+// Lifecycle states in which an article has been withdrawn from the catalog.
+const WITHDRAWN_STATUSES = new Set(["SUSPENDED", "RETIRED"]);
+
+// Retry only an absent route, never a permission failure or a missing entity.
+const callProductApi = async (
+  baseUrl: string,
+  legacyPath: string,
+  canonicalPath: string,
+  headers: Headers,
+  method = "GET",
+  legacyBody?: unknown,
+  canonicalMethod = method,
+  canonicalBody: unknown = legacyBody,
+) => {
+  const legacy = await callKernel(baseUrl, legacyPath, headers, method, legacyBody);
+  if (!isAbsentRoute(legacy)) {
+    return legacy;
+  }
+  return callKernel(baseUrl, canonicalPath, headers, canonicalMethod, canonicalBody);
 };
 
 const upstreamFailure = (response: Response, payload: unknown) =>
@@ -119,7 +154,7 @@ const mapCategory = (value: unknown) => {
     organizationId: value.organizationId,
     name: value.name,
     description: value.description,
-    parentId: value.parentCode,
+    parentId: value.parentCategoryId ?? value.parentCode,
     code: value.code,
     createdAt: value.createdAt,
     updatedAt: value.updatedAt,
@@ -131,16 +166,18 @@ const fileImageUrl = (fileId: string) =>
 
 const mapMediaAsset = (value: unknown) => {
   if (!isObject(value)) return value;
-  const fileId = typeof value.fileId === "string" ? value.fileId : undefined;
+  const uri = typeof value.uri === "string" ? value.uri : undefined;
+  const fileId = typeof value.fileId === "string" ? value.fileId
+    : uri?.match(/\/files\/([^/?]+)$/)?.[1];
   return {
     id: value.id,
-    targetType: value.targetType,
-    targetId: value.targetId,
+    targetType: value.targetType ?? "PRODUCT",
+    targetId: value.targetId ?? value.productId,
     fileId,
     mimeType: value.mimeType,
-    position: value.position,
+    position: value.sortOrder ?? value.position,
     altText: value.altText,
-    ...(fileId ? { imageUrl: fileImageUrl(fileId) } : {}),
+    ...(fileId ? { imageUrl: fileImageUrl(fileId) } : uri ? { imageUrl: uri } : {}),
   };
 };
 
@@ -169,11 +206,17 @@ const mapProduct = (
       : undefined;
   return {
     ...value,
+    id: value.productId ?? value.id,
+    sku: value.globalCode ?? value.sku,
+    description: value.shortDescription ?? value.description,
+    status: value.lifecycleStatus ?? value.status,
+    ...(typeof value.imageUri === "string" && value.imageUri
+      ? { imageUrl: value.imageUri } : {}),
     categoryId: category?.id,
     categoryName: category?.name,
-    unit: value.variantLabel,
+    unit: value.uomCode ?? value.variantName ?? value.variantLabel,
     defaultSalePrice: value.unitPrice,
-    defaultCostPrice: value.unitPrice,
+    defaultCostPrice: value.cost ?? value.unitPrice,
     stockable: true,
     perishable: false,
     mediaAssets: mappedMediaAssets,
@@ -266,14 +309,81 @@ export const proxyStockRequest = async (
 
     const loadMediaAssets = async (targetType: string, targetId: string) => {
       const query = new URLSearchParams({ targetType, targetId });
-      const result = await callKernel(
+      const result = await callProductApi(
         config.baseUrl,
         `/api/media-assets?${query.toString()}`,
+        `/api/product-core/products/${encodeURIComponent(targetId)}/media`,
         headers,
       );
       if (!result.response.ok) return [];
       const assets = unwrap(result.payload);
       return Array.isArray(assets) ? assets.filter(isObject) : [];
+    };
+
+    const loadCategories = async () => {
+      const result = await callProductApi(
+        config.baseUrl,
+        `/api/product-categories?${orgQuery}`,
+        `/api/product-core/classification/categories?${orgQuery}`,
+        headers,
+      );
+      if (!result.response.ok) return new Map<string, JsonObject>();
+      const values = unwrap(result.payload);
+      return new Map(
+        (Array.isArray(values) ? values : [])
+          .filter(isObject)
+          .filter((value) => typeof value.code === "string")
+          .map((value) => [value.code as string, value]),
+      );
+    };
+
+    // Values YowSpare manages itself (spare-core); a failure leaves the catalog values in place.
+    const optionalSpareList = async (path: string) => {
+      try {
+        const result = await callKernel(config.baseUrl, path, headers);
+        return result.response.ok ? unwrap(result.payload) : [];
+      } catch {
+        return [];
+      }
+    };
+
+    const loadSpareSettings = async () => {
+      const values = await optionalSpareList("/api/spare/items/settings");
+      return new Map(
+        (Array.isArray(values) ? values : [])
+          .filter(isObject)
+          .filter((value) => typeof value.productId === "string")
+          .map((value) => [value.productId as string, value]),
+      );
+    };
+
+    const loadHiddenCategoryIds = async () => {
+      const values = await optionalSpareList("/api/spare/categories/hidden");
+      return new Set(
+        (Array.isArray(values) ? values : [])
+          .filter(isObject)
+          .map((value) => String(value.categoryId)),
+      );
+    };
+
+    const withSpareSettings = (
+      product: unknown,
+      settings: JsonObject | undefined,
+      categories: Map<string, JsonObject>,
+    ) => {
+      if (!isObject(product) || !settings) return product;
+      const category = typeof settings.categoryId === "string"
+        ? Array.from(categories.values()).find((value) => value.id === settings.categoryId)
+        : undefined;
+      return {
+        ...product,
+        minStockLevel: settings.minStockLevel ?? undefined,
+        maxStockLevel: settings.maxStockLevel ?? undefined,
+        defaultCostPrice: settings.standardCost ?? product.defaultCostPrice,
+        defaultSalePrice: settings.salePrice ?? product.defaultSalePrice,
+        ...(typeof settings.currency === "string" ? { currency: settings.currency } : {}),
+        ...(category ? { categoryId: category.id, categoryName: category.name } : {}),
+      };
     };
 
     if (request.method === "GET" && frontendPath === "media-assets") {
@@ -283,9 +393,10 @@ export const proxyStockRequest = async (
       if (!targetId) {
         return NextResponse.json([], { status: 200 });
       }
-      const result = await callKernel(
+      const result = await callProductApi(
         config.baseUrl,
         `/api/media-assets?${new URLSearchParams({ targetType, targetId }).toString()}`,
+        `/api/product-core/products/${encodeURIComponent(targetId)}/media`,
         headers,
       );
       if (!result.response.ok) {
@@ -299,9 +410,10 @@ export const proxyStockRequest = async (
 
     if (request.method === "POST" && frontendPath === "media-assets") {
       const legacy = isObject(body) ? body : {};
-      const result = await callKernel(
+      const result = await callProductApi(
         config.baseUrl,
         "/api/media-assets",
+        `/api/product-core/products/${encodeURIComponent(String(legacy.targetId || ""))}/media`,
         headers,
         "POST",
         {
@@ -319,6 +431,9 @@ export const proxyStockRequest = async (
               : 0,
           altText: legacy.altText,
         },
+        "POST",
+        { mediaType: "IMAGE", uri: `/api/files/${encodeURIComponent(String(legacy.fileId || ""))}`,
+          sortOrder: typeof legacy.position === "number" ? legacy.position : 0 },
       );
       if (!result.response.ok) {
         return upstreamFailure(result.response, result.payload);
@@ -329,26 +444,31 @@ export const proxyStockRequest = async (
     }
 
     if (request.method === "GET" && frontendPath === "products/categories") {
-      const result = await callKernel(
+      const result = await callProductApi(
         config.baseUrl,
         `/api/product-categories?${orgQuery}`,
+        `/api/product-core/classification/categories?${orgQuery}`,
         headers,
       );
       if (!result.response.ok) {
         return upstreamFailure(result.response, result.payload);
       }
       const categories = unwrap(result.payload);
+      const hidden = await loadHiddenCategoryIds();
       return NextResponse.json(
-        Array.isArray(categories) ? categories.map(mapCategory) : [],
+        (Array.isArray(categories) ? categories : [])
+          .filter((category) => !(isObject(category) && hidden.has(String(category.id))))
+          .map(mapCategory),
       );
     }
 
     if (request.method === "POST" && frontendPath === "products/categories") {
       const legacy = isObject(body) ? body : {};
       const name = typeof legacy.name === "string" ? legacy.name.trim() : "";
-      const result = await callKernel(
+      const result = await callProductApi(
         config.baseUrl,
         "/api/product-categories",
+        "/api/product-core/classification/categories",
         headers,
         "POST",
         {
@@ -356,6 +476,7 @@ export const proxyStockRequest = async (
           code: slugify(name),
           name,
           description: legacy.description,
+          parentId: legacy.parentId,
         },
       );
       if (!result.response.ok) {
@@ -372,9 +493,10 @@ export const proxyStockRequest = async (
       (request.method === "PATCH" || request.method === "PUT")
     ) {
       const legacy = isObject(body) ? body : {};
-      const result = await callKernel(
+      const result = await callProductApi(
         config.baseUrl,
         `/api/product-categories/${encodeURIComponent(categoryMatch[1])}`,
+        `/api/product-core/classification/categories/${encodeURIComponent(categoryMatch[1])}`,
         headers,
         "PATCH",
         {
@@ -382,6 +504,8 @@ export const proxyStockRequest = async (
           description: legacy.description,
           parentCode: legacy.parentId,
         },
+        "PUT",
+        { name: legacy.name, description: legacy.description },
       );
       if (!result.response.ok) {
         return upstreamFailure(result.response, result.payload);
@@ -390,33 +514,38 @@ export const proxyStockRequest = async (
     }
 
     if (categoryMatch && request.method === "DELETE") {
-      const result = await callKernel(
+      const categoryId = categoryMatch[1];
+      const legacy = await callKernel(
         config.baseUrl,
-        `/api/product-categories/${encodeURIComponent(categoryMatch[1])}`,
+        `/api/product-categories/${encodeURIComponent(categoryId)}`,
         headers,
         "DELETE",
+      );
+      if (!isAbsentRoute(legacy)) {
+        if (!legacy.response.ok) return upstreamFailure(legacy.response, legacy.payload);
+        return NextResponse.json(unwrap(legacy.payload));
+      }
+      // The catalog keeps its categories: YowSpare hides this one for the organization.
+      const category = Array.from((await loadCategories()).values())
+        .find((value) => value.id === categoryId);
+      if (!category) {
+        return NextResponse.json(
+          { success: false, data: null, message: "Category not found.", errorCode: "CATEGORY_NOT_FOUND" },
+          { status: 404 },
+        );
+      }
+      const result = await callKernel(
+        config.baseUrl,
+        `/api/spare/categories/${encodeURIComponent(categoryId)}/hidden`,
+        headers,
+        "PUT",
+        { categoryCode: category.code },
       );
       if (!result.response.ok) {
         return upstreamFailure(result.response, result.payload);
       }
-      return NextResponse.json(unwrap(result.payload));
+      return new NextResponse(null, { status: 204 });
     }
-
-    const loadCategories = async () => {
-      const result = await callKernel(
-        config.baseUrl,
-        `/api/product-categories?${orgQuery}`,
-        headers,
-      );
-      if (!result.response.ok) return new Map<string, JsonObject>();
-      const values = unwrap(result.payload);
-      return new Map(
-        (Array.isArray(values) ? values : [])
-          .filter(isObject)
-          .filter((value) => typeof value.code === "string")
-          .map((value) => [value.code as string, value]),
-      );
-    };
 
     const mapProductMutation = (
       legacy: JsonObject,
@@ -462,9 +591,23 @@ export const proxyStockRequest = async (
       };
     };
 
+    const canonicalProductMutation = (legacy: JsonObject, categories: Map<string, JsonObject>) => {
+      const mutation = mapProductMutation(legacy, categories);
+      return {
+        ...mutation,
+        globalCode: mutation.sku,
+        shortDescription: mutation.description,
+        uomCode: mutation.variantLabel,
+        variantName: mutation.variantLabel,
+        cost: legacy.defaultCostPrice,
+        barcode: legacy.barcode,
+        imageUri: legacy.imageUrl,
+      };
+    };
+
     if (request.method === "GET" && frontendPath === "products") {
       const [result, categories] = await Promise.all([
-        callKernel(config.baseUrl, `/api/products?${orgQuery}`, headers),
+        callProductApi(config.baseUrl, `/api/products?${orgQuery}`, `/api/product-core/sellable-products?${orgQuery}`, headers),
         loadCategories(),
       ]);
       if (!result.response.ok) {
@@ -472,33 +615,48 @@ export const proxyStockRequest = async (
       }
       const products = unwrap(result.payload);
       const productObjects = Array.isArray(products) ? products.filter(isObject) : [];
+      const settings = await loadSpareSettings();
       return NextResponse.json(
-        productObjects.map((value) => mapProduct(value, categories)),
+        productObjects
+          .filter((value) => !WITHDRAWN_STATUSES.has(String(value.lifecycleStatus ?? "").toUpperCase()))
+          .map((value) => mapProduct(value, categories))
+          .map((value) => withSpareSettings(
+            value, isObject(value) ? settings.get(String(value.id)) : undefined, categories)),
       );
     }
 
     if (request.method === "POST" && frontendPath === "products") {
       const legacy = isObject(body) ? body : {};
       const categories = await loadCategories();
-      const result = await callKernel(
+      let result = await callProductApi(
         config.baseUrl,
         "/api/products",
+        "/api/product-core/sellable-products",
         headers,
         "POST",
         mapProductMutation(legacy, categories),
+        "POST",
+        canonicalProductMutation(legacy, categories),
       );
+      const created = unwrap(result.payload);
+      if (result.response.ok && isObject(created) && typeof created.productId === "string") {
+        const loaded = await callKernel(config.baseUrl,
+          `/api/product-core/sellable-products/${encodeURIComponent(created.productId)}`, headers);
+        if (!loaded.response.ok) return upstreamFailure(loaded.response, loaded.payload);
+        result = loaded;
+      }
       if (!result.response.ok) {
         return upstreamFailure(result.response, result.payload);
       }
       return NextResponse.json(mapProduct(unwrap(result.payload), categories), {
-        status: result.response.status,
+        status: 201,
       });
     }
 
     const productMatch = frontendPath.match(/^products\/([^/]+)$/);
     if (request.method === "GET" && productMatch) {
       const [result, categories] = await Promise.all([
-        callKernel(config.baseUrl, `/api/products/${productMatch[1]}`, headers),
+        callProductApi(config.baseUrl, `/api/products/${productMatch[1]}`, `/api/product-core/sellable-products/${encodeURIComponent(productMatch[1])}`, headers),
         loadCategories(),
       ]);
       if (!result.response.ok) {
@@ -506,10 +664,14 @@ export const proxyStockRequest = async (
       }
       const product = unwrap(result.payload);
       const mediaAssets =
-        isObject(product) && typeof product.id === "string"
-          ? await loadMediaAssets("PRODUCT", product.id)
+        isObject(product) && typeof (product.productId ?? product.id) === "string"
+          ? await loadMediaAssets("PRODUCT", String(product.productId ?? product.id))
           : [];
-      return NextResponse.json(mapProduct(product, categories, mediaAssets));
+      const settings = isObject(product) && typeof (product.productId ?? product.id) === "string"
+        ? (await loadSpareSettings()).get(String(product.productId ?? product.id))
+        : undefined;
+      return NextResponse.json(
+        withSpareSettings(mapProduct(product, categories, mediaAssets), settings, categories));
     }
 
     if (
@@ -518,42 +680,105 @@ export const proxyStockRequest = async (
     ) {
       const legacy = isObject(body) ? body : {};
       const categories = await loadCategories();
-      const result = await callKernel(
+      const productId = productMatch[1];
+      const legacyResult = await callKernel(
         config.baseUrl,
-        `/api/products/${encodeURIComponent(productMatch[1])}`,
+        `/api/products/${encodeURIComponent(productId)}`,
         headers,
         "PATCH",
         mapProductMutation(legacy, categories),
       );
-      if (!result.response.ok) {
-        return upstreamFailure(result.response, result.payload);
+      if (!isAbsentRoute(legacyResult)) {
+        if (!legacyResult.response.ok) {
+          return upstreamFailure(legacyResult.response, legacyResult.payload);
+        }
+        return NextResponse.json(mapProduct(unwrap(legacyResult.payload), categories));
       }
-      return NextResponse.json(mapProduct(unwrap(result.payload), categories));
+
+      // 1. Identity and description belong to the catalog (product-core).
+      const definition = await callKernel(
+        config.baseUrl,
+        `/api/product-core/products/${encodeURIComponent(productId)}`,
+        headers,
+        "PUT",
+        {
+          name: typeof legacy.name === "string" ? legacy.name.trim() : undefined,
+          globalCode: typeof legacy.sku === "string" ? legacy.sku.trim() : undefined,
+          shortDescription: typeof legacy.description === "string" ? legacy.description : "",
+        },
+      );
+      if (!definition.response.ok) {
+        return upstreamFailure(definition.response, definition.payload);
+      }
+
+      // 2. Category, thresholds and prices are managed by YowSpare (spare-core). The form owns the
+      // category, the thresholds and the cost; the sale price and currency are kept unless sent.
+      const settingsPath = `/api/spare/items/${encodeURIComponent(productId)}/settings`;
+      const current = await callKernel(config.baseUrl, settingsPath, headers);
+      if (!current.response.ok) {
+        return upstreamFailure(current.response, current.payload);
+      }
+      const existing = isObject(unwrap(current.payload)) ? (unwrap(current.payload) as JsonObject) : {};
+      const saved = await callKernel(config.baseUrl, settingsPath, headers, "PUT", {
+        categoryId: typeof legacy.categoryId === "string" && legacy.categoryId ? legacy.categoryId : null,
+        minStockLevel: toNumberOrNull(legacy.minStockLevel),
+        maxStockLevel: toNumberOrNull(legacy.maxStockLevel),
+        standardCost: toNumberOrNull(legacy.defaultCostPrice),
+        salePrice: "defaultSalePrice" in legacy
+          ? toNumberOrNull(legacy.defaultSalePrice)
+          : existing.salePrice ?? null,
+        currency: typeof legacy.currency === "string" && legacy.currency.trim()
+          ? legacy.currency.trim().toUpperCase()
+          : existing.currency ?? null,
+      });
+      if (!saved.response.ok) {
+        return upstreamFailure(saved.response, saved.payload);
+      }
+
+      const reloaded = await callKernel(
+        config.baseUrl,
+        `/api/product-core/sellable-products/${encodeURIComponent(productId)}`,
+        headers,
+      );
+      if (!reloaded.response.ok) {
+        return upstreamFailure(reloaded.response, reloaded.payload);
+      }
+      const settings = unwrap(saved.payload);
+      return NextResponse.json(withSpareSettings(
+        mapProduct(unwrap(reloaded.payload), categories),
+        isObject(settings) ? settings : undefined,
+        categories,
+      ));
     }
 
     if (productMatch && request.method === "DELETE") {
-      const result = await callKernel(
+      // The catalog never erases an article: it is withdrawn (suspended), keeping its history.
+      const result = await callProductApi(
         config.baseUrl,
         `/api/products/${encodeURIComponent(productMatch[1])}`,
+        `/api/product-core/products/${encodeURIComponent(productMatch[1])}/suspend`,
         headers,
         "DELETE",
+        undefined,
+        "POST",
       );
       if (!result.response.ok) {
         return upstreamFailure(result.response, result.payload);
       }
-      return NextResponse.json(unwrap(result.payload));
+      return new NextResponse(null, { status: 204 });
     }
 
     const loadProducts = async () => {
-      const result = await callKernel(
+      const result = await callProductApi(
         config.baseUrl,
         `/api/products?${orgQuery}`,
+        `/api/product-core/sellable-products?${orgQuery}`,
         headers,
       );
       return {
         ...result,
         products: Array.isArray(unwrap(result.payload))
-          ? (unwrap(result.payload) as unknown[]).filter(isObject)
+          ? (unwrap(result.payload) as unknown[]).map((value) => mapProduct(value)).filter(isObject)
           : [],
       };
     };
@@ -574,7 +799,7 @@ export const proxyStockRequest = async (
             `/api/inventory/movements/balance?${orgQuery}&agencyId=${encodeURIComponent(context.agencyId!)}&productId=${encodeURIComponent(productId)}`,
             headers,
           );
-          if (!result.response.ok) return null;
+          if (!result.response.ok) throw new Error(isObject(result.payload) ? String(result.payload.message || "Could not load stock balance.") : "Could not load stock balance.");
           const balance = unwrap(result.payload);
           if (!isObject(balance)) return null;
           return {
@@ -609,7 +834,7 @@ export const proxyStockRequest = async (
             `/api/inventory/movements?${orgQuery}&agencyId=${encodeURIComponent(context.agencyId!)}&productId=${encodeURIComponent(String(product.id))}`,
             headers,
           );
-          if (!result.response.ok) return [];
+          if (!result.response.ok) throw new Error(isObject(result.payload) ? String(result.payload.message || "Could not load stock movements.") : "Could not load stock movements.");
           const movements = unwrap(result.payload);
           return Array.isArray(movements) ? movements : [];
         }),

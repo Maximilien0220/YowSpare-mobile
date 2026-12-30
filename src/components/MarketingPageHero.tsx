@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
 type MarketingPageHeroProps = {
-  eyebrow?: string;
   title: string;
   body: string;
   actions?: ReactNode;
@@ -13,7 +12,6 @@ type MarketingPageHeroProps = {
 };
 
 export default function MarketingPageHero({
-  eyebrow,
   title,
   body,
   actions,
@@ -40,13 +38,8 @@ export default function MarketingPageHero({
         }`}
       >
         <div className={centered ? "mx-auto max-w-4xl text-center" : "max-w-4xl"}>
-          {eyebrow ? (
-            <p className={`text-sm font-semibold ${dark ? "text-blue-300" : "text-blue-700 dark:text-blue-400"}`}>
-              {eyebrow}
-            </p>
-          ) : null}
           <h1
-            className={`${eyebrow ? "mt-5" : ""} font-bold leading-[1.04] ${
+            className={`font-bold leading-[1.04] ${
               compact ? "text-4xl sm:text-5xl lg:text-6xl" : "text-4xl sm:text-5xl lg:text-[4rem]"
             }`}
           >

@@ -70,6 +70,25 @@ const makeCode = (value: string) =>
     .replace(/^-|-$/g, "")
     .slice(0, 32) || `YOWSPARE-${Date.now().toString().slice(-6)}`;
 
+
+// Fields accepted by the organization API's agency update.
+const AGENCY_UPDATE_FIELDS = [
+  "code", "ownerId", "managerId", "name", "location", "description", "transferable", "active",
+  "logoUri", "logoId", "shortName", "longName", "isIndividualBusiness", "isHeadquarter",
+  "country", "city", "latitude", "longitude", "openTime", "closeTime", "phone", "email",
+  "whatsapp", "greetingMessage", "averageRevenue", "capitalShare", "registrationNumber",
+  "socialNetwork", "taxNumber", "keywords", "isPublic", "isBusiness",
+  "totalAffiliatedCustomers", "agencyType",
+] as const;
+
+const pickAgencyUpdateFields = (agency: object) => {
+  const source = agency as Record<string, unknown>;
+  return Object.fromEntries(
+    AGENCY_UPDATE_FIELDS.filter((key) => source[key] !== undefined && source[key] !== null)
+      .map((key) => [key, source[key]]),
+  );
+};
+
 export default function OnboardingClient() {
   const router = useRouter();
   const { lang } = useT();
@@ -285,7 +304,8 @@ export default function OnboardingClient() {
         await refreshPermissions(`organization.${currentOrganization.id || "approved"}`);
 
         const agencies = await AgenciesService.getAgencies();
-        const primaryAgency = agencies[0];
+        const primaryAgency =
+          agencies.find((agency) => agency.isHeadquarter || agency.headquarter) ?? agencies[0];
         if (!primaryAgency?.id) {
           setStage("agency");
           markRefreshed();
@@ -434,16 +454,34 @@ export default function OnboardingClient() {
     setLoadingAction(true);
     setError("");
     try {
-      const created = await AgenciesService.createAgency({
-        code: makeCode(agencyName),
+      const details = {
         name: agencyName.trim(),
         location: headquarters.trim() || agencyCity.trim(),
         city: agencyCity.trim(),
-        agencyType: "HEADQUARTERS",
-        isHeadquarter: true,
-        active: true,
-      });
-      setActiveAgencyId(created.id || null);
+      };
+      // The backend creates the headquarters together with the organization.
+      // Complete that site instead of adding a second headquarters.
+      const existingHeadquarters = (await AgenciesService.getAgencies()).find(
+        (agency) => agency.isHeadquarter || agency.headquarter,
+      );
+      const saved = existingHeadquarters?.id
+        ? await AgenciesService.updateAgency(existingHeadquarters.id, {
+            // The agency update replaces every field, so resend the current values.
+            ...pickAgencyUpdateFields(existingHeadquarters),
+            ...details,
+            address: details.location,
+            type: existingHeadquarters.agencyType || existingHeadquarters.type || "BRANCH",
+            headquarter: true,
+            isHeadquarter: true,
+          })
+        : await AgenciesService.createAgency({
+            ...details,
+            code: makeCode(agencyName),
+            agencyType: "BRANCH",
+            isHeadquarter: true,
+            active: true,
+          });
+      setActiveAgencyId(saved.id || existingHeadquarters?.id || null);
       setStage("ready");
       window.sessionStorage.removeItem(DRAFT_KEY);
     } catch (actionError) {

@@ -34,7 +34,6 @@ const copy = {
       product: "Product",
       company: "Company",
       legal: "Legal",
-      features: "Features",
       demo: "Product demo",
       pricing: "Pricing",
       security: "Security",
@@ -79,7 +78,6 @@ const copy = {
       product: "Produit",
       company: "Entreprise",
       legal: "Juridique",
-      features: "Fonctionnalités",
       demo: "Démo produit",
       pricing: "Tarifs",
       security: "Sécurité",
@@ -290,7 +288,6 @@ export default function MarketingShell({ children }: { children: ReactNode }) {
             <div>
               <h4 className="font-semibold text-white">{c.footer.product}</h4>
               <ul className="mt-4 space-y-2">
-                <li><Link href="/" className="hover:text-blue-400">{c.footer.features}</Link></li>
                 <li><Link href="/demo" className="hover:text-blue-400">{c.footer.demo}</Link></li>
                 <li><Link href="/pricing" className="hover:text-blue-400">{c.footer.pricing}</Link></li>
                 <li><Link href="/security" className="hover:text-blue-400">{c.footer.security}</Link></li>

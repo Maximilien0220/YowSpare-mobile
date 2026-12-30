@@ -1,10 +1,17 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 
+import MarketingPageHero from "@/components/MarketingPageHero";
 import { useT } from "@/components/i18n/useT";
-import { withAppBasePath } from "@/lib/basePath";
+import { Reveal3D } from "@/components/landing/LandingMotion";
+import MarketingSection, {
+  MarketingCard,
+  MarketingCtaPanel,
+  MarketingHeading,
+  marketingPrimaryButton,
+  marketingSecondaryButton,
+} from "@/components/marketing/MarketingSection";
 
 type Language = "en" | "fr";
 
@@ -103,7 +110,7 @@ const copy = {
     ],
     planNoticeTitle: "Before you select a paid plan",
     planNoticeBody:
-      "The plan selector currently visible inside the application records account context; it does not complete checkout or payment by itself. Professional and Enterprise access is activated only after the KernelCore quote or checkout workflow, subscription confirmation, or applicable Order Form succeeds.",
+      "The plan selector currently visible inside the application records account context; it does not complete checkout or payment by itself. Professional and Enterprise access is activated only after the quote or checkout process, subscription confirmation, or applicable Order Form succeeds.",
     compareLabel: "Plan comparison",
     compareTitle: "Compare by operating requirement",
     compareBody:
@@ -330,7 +337,7 @@ const copy = {
     ],
     planNoticeTitle: "Avant de sélectionner une offre payante",
     planNoticeBody:
-      "Le sélecteur d'offre actuellement visible dans l'application enregistre un contexte de compte ; il ne réalise pas à lui seul le checkout ou le paiement. Professional et Enterprise sont activés uniquement après la réussite du workflow de devis ou checkout KernelCore, la confirmation d'abonnement ou le Bon de commande applicable.",
+      "Le sélecteur d'offre actuellement visible dans l'application enregistre un contexte de compte ; il ne réalise pas à lui seul le checkout ou le paiement. Professional et Enterprise sont activés uniquement après la réussite du devis ou du paiement, la confirmation d'abonnement ou le Bon de commande applicable.",
     compareLabel: "Comparaison des offres",
     compareTitle: "Comparez selon le besoin opérationnel",
     compareBody:
@@ -471,254 +478,219 @@ export default function PricingPage() {
   const content = copy[language];
 
   return (
-    <div className="w-full text-slate-900 dark:text-slate-100">
-      <main>
-        <section className="relative isolate min-h-[31rem] overflow-hidden bg-slate-950 text-white sm:min-h-[34rem]">
-          <Image
-            src={withAppBasePath("/icons/yowspare_3d_hero.png")}
-            alt={content.heroImageAlt}
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-center opacity-50"
-          />
-          <div className="absolute inset-0 bg-slate-950/55" />
-          <div className="relative mx-auto flex min-h-[31rem] max-w-6xl items-end px-6 py-14 sm:min-h-[34rem] sm:py-16 lg:px-8">
-            <div className="max-w-4xl">
-              <p className="text-sm font-semibold text-blue-300">{content.heroLabel}</p>
-              <h1 className="mt-3 max-w-4xl text-4xl font-bold sm:text-5xl lg:text-6xl">{content.heroTitle}</h1>
-              <p className="mt-5 max-w-3xl text-base leading-7 text-slate-200 sm:text-lg">{content.heroBody}</p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <a
-                  href="#plans"
-                  className="inline-flex min-h-11 items-center rounded-md bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                >
-                  {content.compareAction}
-                </a>
-                <Link
-                  href="/contact"
-                  className="inline-flex min-h-11 items-center rounded-md border border-white/50 bg-slate-950/30 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-950/55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                >
-                  {content.salesAction}
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
+    <div className="w-full bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+      <MarketingPageHero
+        title={content.heroTitle}
+        body={content.heroBody}
+        actions={
+          <>
+            <a href="#plans" className={marketingPrimaryButton}>
+              {content.compareAction}
+            </a>
+            <Link href="/contact" className={marketingSecondaryButton}>
+              {content.salesAction}
+            </Link>
+          </>
+        }
+      />
 
-        <section className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(18rem,0.75fr)] lg:items-start">
-            <div>
-              <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{content.commercialLabel}</p>
-              <h2 className="mt-3 max-w-3xl text-3xl font-semibold text-slate-950 dark:text-white">{content.commercialTitle}</h2>
-              <p className="mt-4 max-w-3xl text-base leading-7 text-slate-600 dark:text-slate-300">{content.commercialBody}</p>
-            </div>
-            <dl className="border-y border-slate-200 dark:border-slate-800">
+      <MarketingSection>
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(18rem,0.8fr)] lg:items-start">
+          <Reveal3D>
+            <MarketingHeading
+              title={content.commercialLabel}
+              subtitle={content.commercialTitle}
+              intro={<p>{content.commercialBody}</p>}
+            />
+          </Reveal3D>
+          <Reveal3D delay={100} className="rounded-2xl border border-blue-100 bg-[#f6f9fc] p-6 dark:border-slate-800 dark:bg-slate-900">
+            <dl className="divide-y divide-blue-100 dark:divide-slate-800">
               {content.commercialFacts.map((fact) => (
-                <div key={fact.label} className="grid gap-1 border-b border-slate-200 py-4 last:border-b-0 dark:border-slate-800">
-                  <dt className="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">{fact.label}</dt>
-                  <dd className="text-sm font-semibold text-slate-950 dark:text-white">{fact.value}</dd>
+                <div key={fact.label} className="py-3 first:pt-0 last:pb-0">
+                  <dt className="text-sm text-slate-500 dark:text-slate-400">{fact.label}</dt>
+                  <dd className="mt-1 text-sm font-semibold text-slate-950 dark:text-white">{fact.value}</dd>
                 </div>
               ))}
             </dl>
-          </div>
-        </section>
+          </Reveal3D>
+        </div>
+      </MarketingSection>
 
-        <section id="plans" className="scroll-mt-20 border-y border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40">
-          <div className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
-            <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{content.plansLabel}</p>
-            <div className="mt-3 max-w-3xl">
-              <h2 className="text-3xl font-semibold text-slate-950 dark:text-white">{content.plansTitle}</h2>
-              <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">{content.plansBody}</p>
-            </div>
-
-            <div className="mt-10 grid gap-5 lg:grid-cols-3">
-              {content.tiers.map((tier) => (
-                <article
-                  key={tier.name}
-                  className={`flex min-h-full flex-col rounded-lg border bg-white p-6 dark:bg-slate-950 sm:p-7 ${
-                    tier.highlighted
-                      ? "border-blue-600 shadow-[0_12px_32px_rgba(37,99,235,0.12)] dark:border-blue-500"
-                      : "border-slate-200 dark:border-slate-800"
-                  }`}
-                >
-                  <div className="flex min-h-7 items-start justify-between gap-4">
-                    <p className="text-xs font-semibold uppercase text-blue-700 dark:text-blue-400">{tier.eyebrow}</p>
-                    {tier.highlighted ? (
-                      <span className="rounded-md bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
-                        {content.recommended}
-                      </span>
-                    ) : null}
-                  </div>
-                  <h3 className="mt-4 text-2xl font-semibold text-slate-950 dark:text-white">{tier.name}</h3>
-                  <div className="mt-5 min-h-20">
-                    <p className="text-3xl font-semibold text-slate-950 dark:text-white">{tier.price}</p>
-                    <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{tier.period}</p>
-                  </div>
-                  <p className="mt-4 min-h-24 text-sm leading-6 text-slate-600 dark:text-slate-300">{tier.description}</p>
-                  <p className="border-l-2 border-blue-600 pl-3 text-sm font-medium leading-6 text-slate-800 dark:text-slate-200">{tier.fit}</p>
-                  <ul className="mt-6 flex-1 border-t border-slate-200 dark:border-slate-800">
-                    {tier.features.map((feature) => (
-                      <li key={feature} className="grid grid-cols-[1rem_minmax(0,1fr)] gap-3 border-b border-slate-200 py-3.5 text-sm leading-6 text-slate-600 dark:border-slate-800 dark:text-slate-300">
-                        <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 rounded-full bg-blue-600" />
-                        <span>{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <Link
-                    href={tier.href}
-                    className={`mt-7 inline-flex min-h-11 items-center justify-center rounded-md px-5 py-2.5 text-center text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                      tier.highlighted
-                        ? "bg-blue-600 text-white hover:bg-blue-700 focus-visible:outline-blue-600"
-                        : "border border-slate-300 text-slate-950 hover:border-blue-600 hover:text-blue-700 focus-visible:outline-blue-600 dark:border-slate-700 dark:text-white dark:hover:border-blue-500 dark:hover:text-blue-300"
-                    }`}
-                  >
-                    {tier.action}
-                  </Link>
-                </article>
-              ))}
-            </div>
-
-            <div className="mt-14">
-              <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{content.addonsLabel}</p>
-              <div className="mt-3 max-w-3xl">
-                <h3 className="text-2xl font-semibold text-slate-950 dark:text-white">{content.addonsTitle}</h3>
-                <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{content.addonsBody}</p>
+      <MarketingSection
+        id="plans"
+        tone="tint"
+        className="scroll-mt-20"
+        title={content.plansLabel}
+        subtitle={content.plansTitle}
+        intro={<p>{content.plansBody}</p>}
+      >
+        <div className="grid gap-6 lg:grid-cols-3 lg:items-stretch">
+          {content.tiers.map((tier, index) => (
+            <Reveal3D
+              key={tier.name}
+              delay={index * 80}
+              className={`relative flex h-full flex-col rounded-2xl border bg-white p-6 sm:p-7 dark:bg-slate-950 ${
+                tier.highlighted
+                  ? "border-blue-500 shadow-[0_30px_80px_-30px_rgba(37,99,235,0.55)] ring-4 ring-blue-500/10 lg:-mt-3 lg:mb-3"
+                  : "border-slate-200 shadow-[0_18px_50px_-30px_rgba(15,23,42,0.3)] dark:border-slate-800"
+              }`}
+            >
+              {tier.highlighted ? (
+                <span className="absolute -top-3 left-6 rounded-full bg-blue-600 px-3 py-1 text-xs font-semibold text-white">
+                  {content.recommended}
+                </span>
+              ) : null}
+              <h3 className="text-2xl font-bold text-slate-950 dark:text-white">{tier.name}</h3>
+              <p className="mt-1 text-sm font-medium text-blue-700 dark:text-blue-400">{tier.eyebrow}</p>
+              <div className="mt-6">
+                <p className="text-4xl font-bold tracking-tight text-slate-950 dark:text-white">{tier.price}</p>
+                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{tier.period}</p>
               </div>
-              <div className="mt-8 grid border-y border-slate-200 md:grid-cols-2 xl:grid-cols-5 dark:border-slate-800">
-                {content.addons.map((addon, index) => (
-                  <article
-                    key={addon.title}
-                    className={`py-5 md:px-5 ${
-                      index > 0
-                        ? "border-t border-slate-200 md:border-t-0 md:[&:nth-child(2n+1)]:border-l-0 md:[&:nth-child(n+3)]:border-t xl:border-l xl:[&:nth-child(n+3)]:border-t-0 dark:border-slate-800"
-                        : "md:pl-0"
-                    }`}
-                  >
-                    <p className="text-base font-semibold text-blue-700 dark:text-blue-400">{addon.price}</p>
-                    <h4 className="mt-2 font-semibold text-slate-950 dark:text-white">{addon.title}</h4>
-                    <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{addon.body}</p>
-                  </article>
+              <p className="mt-5 text-sm leading-6 text-slate-600 dark:text-slate-300">{tier.description}</p>
+              <p className="mt-4 rounded-lg bg-[#f6f9fc] px-3 py-2.5 text-sm font-medium leading-6 text-slate-800 dark:bg-slate-900 dark:text-slate-200">
+                {tier.fit}
+              </p>
+              <ul className="mt-6 flex-1 space-y-3">
+                {tier.features.map((feature) => (
+                  <li key={feature} className="flex gap-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                    <span className="mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white">
+                      <svg viewBox="0 0 24 24" className="h-2.5 w-2.5" fill="none" stroke="currentColor" strokeWidth={3}>
+                        <path d="M20 6 9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </span>
+                    <span>{feature}</span>
+                  </li>
                 ))}
-              </div>
-            </div>
+              </ul>
+              <Link
+                href={tier.href}
+                className={`mt-8 w-full ${tier.highlighted ? marketingPrimaryButton : marketingSecondaryButton}`}
+              >
+                {tier.action}
+              </Link>
+            </Reveal3D>
+          ))}
+        </div>
 
-            <div className="mt-8 rounded-lg border border-blue-200 bg-blue-50 px-5 py-5 dark:border-blue-900 dark:bg-blue-950/30 sm:px-6">
-              <h3 className="font-semibold text-slate-950 dark:text-white">{content.planNoticeTitle}</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{content.planNoticeBody}</p>
-            </div>
+        <div className="mt-20">
+          <Reveal3D>
+            <MarketingHeading
+              as="h3"
+              title={content.addonsLabel}
+              subtitle={content.addonsTitle}
+              intro={<p>{content.addonsBody}</p>}
+            />
+          </Reveal3D>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+            {content.addons.map((addon, index) => (
+              <Reveal3D
+                key={addon.title}
+                delay={index * 60}
+                className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-950"
+              >
+                <p className="text-lg font-bold text-blue-700 dark:text-blue-400">{addon.price}</p>
+                <h4 className="mt-2 font-semibold text-slate-950 dark:text-white">{addon.title}</h4>
+                <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{addon.body}</p>
+              </Reveal3D>
+            ))}
           </div>
-        </section>
+        </div>
 
-        <section className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
-          <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{content.compareLabel}</p>
-          <div className="mt-3 max-w-3xl">
-            <h2 className="text-3xl font-semibold text-slate-950 dark:text-white">{content.compareTitle}</h2>
-            <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">{content.compareBody}</p>
-          </div>
-          <div className="mt-10 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
-            <table className="w-full min-w-[800px] border-collapse text-left">
-              <thead className="bg-slate-100 dark:bg-slate-900">
-                <tr>
-                  {content.compareHeaders.map((header) => (
-                    <th key={header} scope="col" className="border-b border-slate-200 px-5 py-4 text-xs font-semibold uppercase text-slate-600 dark:border-slate-800 dark:text-slate-300">
-                      {header}
-                    </th>
-                  ))}
+        <Reveal3D className="mt-8 rounded-2xl border border-blue-200 bg-blue-50 p-5 sm:p-6 dark:border-blue-900 dark:bg-blue-950/30">
+          <h3 className="font-semibold text-slate-950 dark:text-white">{content.planNoticeTitle}</h3>
+          <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{content.planNoticeBody}</p>
+        </Reveal3D>
+      </MarketingSection>
+
+      <MarketingSection title={content.compareLabel} subtitle={content.compareTitle} intro={<p>{content.compareBody}</p>}>
+        <Reveal3D className="overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+          <table className="w-full min-w-[800px] border-collapse text-left">
+            <thead className="bg-[#f6f9fc] dark:bg-slate-900">
+              <tr>
+                {content.compareHeaders.map((header, index) => (
+                  <th
+                    key={header}
+                    scope="col"
+                    className={`border-b border-slate-200 px-5 py-4 dark:border-slate-800 ${index === 2 ? "text-blue-700 dark:text-blue-400" : ""}`}
+                  >
+                    {header}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              {content.comparison.map((row) => (
+                <tr key={row.requirement}>
+                  <th scope="row" className="w-[22%] px-5 py-4 text-sm font-semibold normal-case tracking-normal text-slate-950 dark:text-white">
+                    {row.requirement}
+                  </th>
+                  <td className="w-[26%] px-5 py-4 text-sm leading-6 text-slate-600 dark:text-slate-300">{row.freelance}</td>
+                  <td className="w-[26%] bg-blue-50/60 px-5 py-4 text-sm font-medium leading-6 text-slate-800 dark:bg-blue-950/20 dark:text-slate-200">
+                    {row.professional}
+                  </td>
+                  <td className="w-[26%] px-5 py-4 text-sm leading-6 text-slate-600 dark:text-slate-300">{row.enterprise}</td>
                 </tr>
-              </thead>
-              <tbody>
-                {content.comparison.map((row) => (
-                  <tr key={row.requirement} className="border-b border-slate-200 last:border-b-0 dark:border-slate-800">
-                    <th scope="row" className="w-[22%] px-5 py-4 text-sm font-semibold text-slate-950 dark:text-white">{row.requirement}</th>
-                    <td className="w-[26%] px-5 py-4 text-sm leading-6 text-slate-600 dark:text-slate-300">{row.freelance}</td>
-                    <td className="w-[26%] bg-blue-50/60 px-5 py-4 text-sm font-medium leading-6 text-slate-800 dark:bg-blue-950/20 dark:text-slate-200">{row.professional}</td>
-                    <td className="w-[26%] px-5 py-4 text-sm leading-6 text-slate-600 dark:text-slate-300">{row.enterprise}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section className="border-y border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40">
-          <div className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
-            <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{content.sizingLabel}</p>
-            <div className="mt-3 max-w-3xl">
-              <h2 className="text-3xl font-semibold text-slate-950 dark:text-white">{content.sizingTitle}</h2>
-              <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">{content.sizingBody}</p>
-            </div>
-            <div className="mt-10 grid border-y border-slate-200 md:grid-cols-2 lg:grid-cols-4 dark:border-slate-800">
-              {content.sizingItems.map((item, index) => (
-                <article
-                  key={item.number}
-                  className={`py-6 md:px-6 ${
-                    index > 0
-                      ? "border-t border-slate-200 md:border-t-0 md:[&:nth-child(2n+1)]:border-l-0 md:[&:nth-child(n+3)]:border-t lg:border-l lg:[&:nth-child(n+3)]:border-t-0 dark:border-slate-800"
-                      : "md:pl-0"
-                  }`}
-                >
-                  <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{item.number}</p>
-                  <h3 className="mt-3 font-semibold text-slate-950 dark:text-white">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{item.body}</p>
-                </article>
               ))}
-            </div>
-          </div>
-        </section>
+            </tbody>
+          </table>
+        </Reveal3D>
+      </MarketingSection>
 
-        <section className="border-t border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40">
-          <div className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
-            <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{content.faqLabel}</p>
-            <div className="mt-3 max-w-3xl">
-              <h2 className="text-3xl font-semibold text-slate-950 dark:text-white">{content.faqTitle}</h2>
-              <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">{content.faqBody}</p>
-            </div>
-            <div className="mt-10 grid gap-x-10 lg:grid-cols-2">
-              {content.faqs.map((faq) => (
-                <details key={faq.question} className="group border-t border-slate-200 py-5 dark:border-slate-800">
-                  <summary className="flex cursor-pointer list-none items-start justify-between gap-5 font-semibold text-slate-950 marker:content-none dark:text-white">
-                    <span>{faq.question}</span>
-                    <span aria-hidden="true" className="mt-0.5 text-xl font-normal leading-none text-blue-700 group-open:hidden dark:text-blue-400">+</span>
-                    <span aria-hidden="true" className="mt-0.5 hidden text-xl font-normal leading-none text-blue-700 group-open:inline dark:text-blue-400">-</span>
-                  </summary>
-                  <p className="mt-4 pr-8 text-sm leading-6 text-slate-600 dark:text-slate-300">{faq.answer}</p>
-                </details>
-              ))}
-            </div>
-            <nav aria-label={content.faqLabel} className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
-              <Link href="/security" className="text-blue-700 hover:underline dark:text-blue-400">{content.relatedSecurity}</Link>
-              <Link href="/privacy" className="text-blue-700 hover:underline dark:text-blue-400">{content.relatedPrivacy}</Link>
-              <Link href="/terms" className="text-blue-700 hover:underline dark:text-blue-400">{content.relatedTerms}</Link>
-            </nav>
-          </div>
-        </section>
+      <MarketingSection tone="tint" title={content.sizingLabel} subtitle={content.sizingTitle} intro={<p>{content.sizingBody}</p>}>
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          {content.sizingItems.map((item, index) => (
+            <MarketingCard key={item.number} index={item.number} title={item.title} delay={index * 70}>
+              <p>{item.body}</p>
+            </MarketingCard>
+          ))}
+        </div>
+      </MarketingSection>
 
-        <section className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
-          <div className="rounded-lg border border-blue-700 bg-blue-700 px-6 py-8 text-white dark:border-blue-600 dark:bg-blue-800 sm:px-8">
-            <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
-              <div>
-                <h2 className="text-2xl font-semibold">{content.ctaTitle}</h2>
-                <p className="mt-3 max-w-3xl text-sm leading-6 text-blue-100">{content.ctaBody}</p>
-              </div>
-              <div className="flex flex-wrap gap-3">
-                <Link
-                  href="/contact"
-                  className="inline-flex min-h-11 items-center rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      <MarketingSection title={content.faqLabel} subtitle={content.faqTitle} intro={<p>{content.faqBody}</p>}>
+        <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+          {content.faqs.map((faq) => (
+            <details
+              key={faq.question}
+              className="group rounded-2xl border border-slate-200 bg-white transition open:border-blue-200 hover:border-blue-200 dark:border-slate-800 dark:bg-slate-900"
+            >
+              <summary className="flex cursor-pointer list-none items-start justify-between gap-5 p-5 font-semibold text-slate-950 dark:text-white [&::-webkit-details-marker]:hidden">
+                <span>{faq.question}</span>
+                <span
+                  aria-hidden="true"
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition group-open:rotate-180 group-open:border-blue-300 group-open:text-blue-600 dark:border-slate-700"
                 >
-                  {content.ctaPrimary}
-                </Link>
-                <Link
-                  href="/register"
-                  className="inline-flex min-h-11 items-center rounded-md border border-blue-300 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                >
-                  {content.ctaSecondary}
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-      </main>
+                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2}>
+                    <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+              </summary>
+              <p className="border-t border-slate-100 p-5 text-sm leading-6 text-slate-600 dark:border-slate-800 dark:text-slate-300">
+                {faq.answer}
+              </p>
+            </details>
+          ))}
+        </div>
+        <nav aria-label={content.faqLabel} className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
+          <Link href="/security" className="text-blue-700 hover:underline dark:text-blue-400">{content.relatedSecurity}</Link>
+          <Link href="/privacy" className="text-blue-700 hover:underline dark:text-blue-400">{content.relatedPrivacy}</Link>
+          <Link href="/terms" className="text-blue-700 hover:underline dark:text-blue-400">{content.relatedTerms}</Link>
+        </nav>
+      </MarketingSection>
+
+      <MarketingCtaPanel
+        title={content.ctaTitle}
+        body={<p>{content.ctaBody}</p>}
+        actions={
+          <>
+            <Link href="/contact" className={marketingPrimaryButton}>
+              {content.ctaPrimary}
+            </Link>
+            <Link href="/register" className={marketingSecondaryButton}>
+              {content.ctaSecondary}
+            </Link>
+          </>
+        }
+      />
     </div>
   );
 }

@@ -8,8 +8,6 @@ import { AgenciesService, EmployeesRolesService } from "@/lib";
 import type { Agency, OrganizationMember } from "@/lib";
 import { ProductCatalogService, StockLevelsService, StockMovementsService } from "@/lib-stock";
 import type { Product, ProductCategory, StockLevel, StockMovement } from "@/lib-stock";
-import { AnalyticsService } from "@/lib-spare/appServices";
-import type { AnalyticsRecommendation } from "@/lib-spare/appServices";
 import { usePageSearch } from "@/components/PageSearchContext";
 import { hasOrganizationAccess } from "@/lib/accessControl";
 import { useT } from "@/components/i18n/useT";
@@ -37,15 +35,6 @@ function fmtNumber(value: number) {
  if (!Number.isFinite(value)) return "—";
  if (Math.abs(value) >= 100) return String(Math.round(value));
  return value.toLocaleString(undefined, { maximumFractionDigits: 2 });
-}
-
-function toMaybeNumber(value: unknown) {
- if (typeof value === "number") return Number.isFinite(value) ? value : null;
- if (typeof value === "string") {
- const n = Number.parseFloat(value);
- return Number.isFinite(n) ? n : null;
- }
- return null;
 }
 
 function isStringRecord(value: unknown): value is Record<string, string> {
@@ -126,8 +115,6 @@ export default function PlannerPage() {
  const [agencies, setAgencies] = useState<Agency[]>([]);
  const [orgMember, setOrgMember] = useState<OrganizationMember | null>(null);
 
- const [recommendations, setRecommendations] = useState<AnalyticsRecommendation[]>([]);
- const [recommendationsLoading, setRecommendationsLoading] = useState(false);
 
  const [tab, setTab] = useState<ViewTab>("REPLENISHMENT");
  const [rangeDays, setRangeDays] = useState<7 | 30 | 90>(30);
@@ -218,36 +205,6 @@ export default function PlannerPage() {
  useEffect(() => {
  let mounted = true;
  (async () => {
- const agencyId = location === "ALL" ? null : location.agencyId;
- if (!tenant || !agencyId) {
- setRecommendations([]);
- return;
- }
- setRecommendationsLoading(true);
- try {
- let recs = await AnalyticsService.listReorderRecommendations(agencyId);
- if (!mounted) return;
- if (!recs?.length || rangeDays !== 30) {
- recs = await AnalyticsService.recomputeReorderRecommendations(agencyId, rangeDays);
- if (!mounted) return;
- }
- setRecommendations(recs || []);
- } catch (err: unknown) {
- if (!mounted) return;
- console.error(err);
- setRecommendations([]);
- } finally {
- if (mounted) setRecommendationsLoading(false);
- }
- })();
- return () => {
- mounted = false;
- };
- }, [location, logout, rangeDays, reloadSeq, router, tenant]);
-
- useEffect(() => {
- let mounted = true;
- (async () => {
  if (!user?.id && !user?.email) return;
  try {
  const list = await EmployeesRolesService.getEmployees();
@@ -297,14 +254,6 @@ export default function PlannerPage() {
  if (location === "ALL") return null;
  return location.agencyId;
  }, [location]);
-
- const recommendationByProduct = useMemo(() => {
- const map = new Map<string, AnalyticsRecommendation>();
- for (const r of recommendations || []) {
- if (r?.productId) map.set(r.productId, r);
- }
- return map;
- }, [recommendations]);
 
  const qtyByProduct = useMemo(() => {
  const map = new Map<string, number>();
@@ -414,13 +363,11 @@ export default function PlannerPage() {
  const status: StockStatus = onHand <= 0 ? "OUT" : min > 0 && onHand <= min ? "LOW" : "OK";
  const fallbackSuggested = min > 0 ? Math.max(0, min - onHand) : 0;
 
- const rec = recommendationByProduct.get(p.id);
- const recUsage = toMaybeNumber(rec?.avgDailyUsage);
- const recCover = toMaybeNumber(rec?.daysOfCover);
- const usage = recUsage ?? avgDailyUsageByProduct.get(p.id) ?? 0;
- const cover = recCover ?? (usage > 0 ? onHand / usage : Number.POSITIVE_INFINITY);
- const recSuggested = typeof rec?.suggestedReorderQty === "number" ? rec.suggestedReorderQty : 0;
- const suggested = Math.max(recSuggested, fallbackSuggested);
+ // Recommendations derive from the quantities and validated outflows loaded above.
+ const usage = avgDailyUsageByProduct.get(p.id) ?? 0;
+ const cover = usage > 0 ? onHand / usage : Number.POSITIVE_INFINITY;
+ const target = Math.max(min, Math.ceil(usage * rangeDays));
+ const suggested = Math.max(fallbackSuggested, target - onHand, 0);
 
  let priority: Priority = "NORMAL";
  if (status === "OUT") priority = "CRITICAL";
@@ -479,11 +426,11 @@ export default function PlannerPage() {
  products,
  qtyByProduct,
  query,
+ rangeDays,
  sortDir,
  sortKey,
  statusFilter,
  t,
- recommendationByProduct,
  ]);
 
  const replenRows = useMemo(() => rows.filter((r) => r.min > 0 && (r.status === "LOW" || r.status === "OUT")), [rows]);

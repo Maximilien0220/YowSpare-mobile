@@ -4,6 +4,15 @@ import Link from "next/link";
 
 import MarketingBrowserFrame from "@/components/MarketingBrowserFrame";
 import MarketingPageHero from "@/components/MarketingPageHero";
+import { Reveal3D } from "@/components/landing/LandingMotion";
+import MarketingSection, {
+  MarketingCard,
+  MarketingCtaPanel,
+  MarketingHeading,
+  marketingPrimaryButton,
+  marketingSecondaryButton,
+} from "@/components/marketing/MarketingSection";
+import { YOWSPARE_CONTACT_EMAIL } from "@/lib/company";
 import { useT } from "@/components/i18n/useT";
 
 type Language = "en" | "fr";
@@ -34,7 +43,7 @@ const copy = {
       },
       {
         area: "Client application secrets",
-        position: "Client credentials are held by the server-side BFF. Secure environment injection and rotation remain deployment responsibilities.",
+        position: "Client credentials stay on the server and are never sent to the browser. Secure configuration and rotation remain deployment responsibilities.",
         owner: "YowSpare operations and deployment owner",
       },
       {
@@ -186,7 +195,7 @@ const copy = {
     ],
     emailAction: "Email security report",
     contactAction: "Contact the team",
-    disclosureEmail: "tdjotio@gmail.com",
+    disclosureEmail: YOWSPARE_CONTACT_EMAIL,
     relatedTitle: "Related trust documents",
     privacy: "Privacy Policy",
     terms: "Terms of Service",
@@ -218,7 +227,7 @@ const copy = {
       },
       {
         area: "Secrets de l'application cliente",
-        position: "Les identifiants client sont conservés par le BFF côté serveur. L'injection sécurisée et la rotation restent des responsabilités de déploiement.",
+        position: "Les identifiants client restent sur le serveur et ne sont jamais envoyés au navigateur. La configuration sécurisée et la rotation restent des responsabilités de déploiement.",
         owner: "Opérations YowSpare et responsable du déploiement",
       },
       {
@@ -370,7 +379,7 @@ const copy = {
     ],
     emailAction: "Envoyer le rapport par e-mail",
     contactAction: "Contacter l'équipe",
-    disclosureEmail: "tdjotio@gmail.com",
+    disclosureEmail: YOWSPARE_CONTACT_EMAIL,
     relatedTitle: "Documents de confiance associés",
     privacy: "Politique de confidentialité",
     terms: "Conditions Générales d'Utilisation",
@@ -387,7 +396,6 @@ export default function SecurityPage() {
   return (
     <div className="w-full bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <MarketingPageHero
-        eyebrow={content.heroLabel}
         title={content.heroTitle}
         body={content.heroBody}
         align="left"
@@ -395,7 +403,7 @@ export default function SecurityPage() {
           <>
             <a
               href="#responsible-disclosure"
-              className="inline-flex min-h-11 items-center rounded-md bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+              className={marketingPrimaryButton}
             >
               {content.reportAction}
             </a>
@@ -410,202 +418,186 @@ export default function SecurityPage() {
         }
       />
 
-      <main>
-        <section className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
-          <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{content.matrixLabel}</p>
-          <div className="mt-3 max-w-3xl">
-            <h2 className="text-3xl font-semibold text-slate-950 dark:text-white">{content.matrixTitle}</h2>
-            <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">{content.matrixBody}</p>
-          </div>
-          <div className="mt-8 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
-            <table className="min-w-[820px] w-full border-collapse text-left text-sm">
-              <thead className="bg-slate-100 text-slate-700 dark:bg-slate-900 dark:text-slate-200">
-                <tr>
-                  {content.matrixHeaders.map((header, index) => (
-                    <th
-                      key={header}
-                      className={`border-b border-slate-200 px-4 py-3 font-semibold dark:border-slate-800 ${index < 2 ? "border-r dark:border-slate-800" : ""} ${index === 0 ? "w-[21%]" : index === 1 ? "w-[52%]" : ""}`}
-                    >
-                      {header}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                {content.matrix.map((row) => (
-                  <tr key={row.area} className="align-top">
-                    <th className="border-r border-slate-200 px-4 py-4 font-semibold text-slate-950 dark:border-slate-800 dark:text-white">{row.area}</th>
-                    <td className="border-r border-slate-200 px-4 py-4 leading-6 text-slate-600 dark:border-slate-800 dark:text-slate-300">{row.position}</td>
-                    <td className="px-4 py-4 leading-6 text-slate-600 dark:text-slate-300">{row.owner}</td>
-                  </tr>
+      <MarketingSection title={content.matrixLabel} subtitle={content.matrixTitle} intro={<p>{content.matrixBody}</p>}>
+        <Reveal3D className="overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+          <table className="w-full min-w-[820px] border-collapse text-left text-sm">
+            <thead className="bg-[#f6f9fc] dark:bg-slate-900">
+              <tr>
+                {content.matrixHeaders.map((header, index) => (
+                  <th
+                    key={header}
+                    className={`border-b border-slate-200 px-5 py-3.5 dark:border-slate-800 ${index === 0 ? "w-[21%]" : index === 1 ? "w-[52%]" : ""}`}
+                  >
+                    {header}
+                  </th>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section className="border-y border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40">
-          <div className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
-            <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{content.responsibilityLabel}</p>
-            <div className="mt-3 max-w-3xl">
-              <h2 className="text-3xl font-semibold text-slate-950 dark:text-white">{content.responsibilityTitle}</h2>
-              <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">{content.responsibilityBody}</p>
-            </div>
-            <div className="mt-10 grid border-y border-slate-200 lg:grid-cols-3 dark:border-slate-800">
-              {content.responsibilities.map((responsibility, index) => (
-                <article key={responsibility.title} className={`py-6 lg:px-7 ${index > 0 ? "border-t border-slate-200 lg:border-l lg:border-t-0 dark:border-slate-800" : "lg:pl-0"}`}>
-                  <h3 className="text-lg font-semibold text-slate-950 dark:text-white">{responsibility.title}</h3>
-                  <ul className="mt-5 space-y-3 pl-5 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                    {responsibility.items.map((item) => (
-                      <li key={item} className="list-disc pl-1 marker:text-blue-600">{item}</li>
-                    ))}
-                  </ul>
-                </article>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              {content.matrix.map((row) => (
+                <tr key={row.area} className="align-top transition hover:bg-blue-50/40 dark:hover:bg-slate-800/40">
+                  <th className="px-5 py-4 text-sm font-semibold normal-case tracking-normal text-slate-950 dark:text-white">{row.area}</th>
+                  <td className="px-5 py-4 leading-6 text-slate-600 dark:text-slate-300">{row.position}</td>
+                  <td className="px-5 py-4 font-medium leading-6 text-slate-700 dark:text-slate-200">{row.owner}</td>
+                </tr>
               ))}
-            </div>
-          </div>
-        </section>
+            </tbody>
+          </table>
+        </Reveal3D>
+      </MarketingSection>
 
-        <section className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
-          <div className="grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-start">
-            <div>
-              <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{content.baselineLabel}</p>
-              <h2 className="mt-3 text-3xl font-semibold text-slate-950 dark:text-white">{content.baselineTitle}</h2>
-              <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">{content.baselineBody}</p>
-            </div>
-            <ol className="border-t border-slate-200 dark:border-slate-800">
-              {content.baseline.map((item, index) => (
-                <li key={item} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-4 border-b border-slate-200 py-4 text-sm leading-6 text-slate-600 dark:border-slate-800 dark:text-slate-300">
-                  <span className="font-semibold text-blue-700 dark:text-blue-400">{String(index + 1).padStart(2, "0")}</span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        <section className="border-y border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40">
-          <div className="mx-auto grid max-w-6xl gap-10 px-6 py-16 lg:grid-cols-2 lg:px-8 lg:py-20">
-            <div>
-              <h2 className="text-2xl font-semibold text-slate-950 dark:text-white">{content.localTitle}</h2>
-              <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">{content.localBody}</p>
-            </div>
-            <ul className="border-t border-slate-200 dark:border-slate-800">
-              {content.localActions.map((item) => (
-                <li key={item} className="grid grid-cols-[1rem_minmax(0,1fr)] gap-3 border-b border-slate-200 py-4 text-sm leading-6 text-slate-600 dark:border-slate-800 dark:text-slate-300">
-                  <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 rounded-full bg-blue-600" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <section className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
-          <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{content.assuranceLabel}</p>
-          <div className="mt-3 max-w-3xl">
-            <h2 className="text-3xl font-semibold text-slate-950 dark:text-white">{content.assuranceTitle}</h2>
-            <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">{content.assuranceBody}</p>
-          </div>
-          <div className="mt-10 grid border-y border-slate-200 md:grid-cols-2 lg:grid-cols-4 dark:border-slate-800">
-            {content.assuranceItems.map((item, index) => (
-              <article key={item.title} className={`py-6 md:px-6 ${index > 0 ? "border-t border-slate-200 md:border-t-0 md:[&:nth-child(2n+1)]:border-l-0 md:[&:nth-child(n+3)]:border-t lg:border-l lg:[&:nth-child(n+3)]:border-t-0 dark:border-slate-800" : "md:pl-0"}`}>
-                <h3 className="font-semibold text-slate-950 dark:text-white">{item.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{item.body}</p>
-              </article>
-            ))}
-          </div>
-
-          <div className="mt-14 grid gap-10 border-t border-slate-200 pt-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] dark:border-slate-800">
-            <div>
-              <h2 className="text-2xl font-semibold text-slate-950 dark:text-white">{content.roadmapTitle}</h2>
-              <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">{content.roadmapBody}</p>
-            </div>
-            <ul className="space-y-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
-              {content.roadmap.map((item) => (
-                <li key={item} className="grid grid-cols-[1rem_minmax(0,1fr)] gap-3">
-                  <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 rounded-full bg-blue-600" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <section id="incident-response" className="scroll-mt-20 border-y border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40">
-          <div className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
-            <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{content.incidentLabel}</p>
-            <div className="mt-3 max-w-3xl">
-              <h2 className="text-3xl font-semibold text-slate-950 dark:text-white">{content.incidentTitle}</h2>
-              <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">{content.incidentBody}</p>
-            </div>
-            <ol className="mt-10 grid border-y border-slate-200 md:grid-cols-2 lg:grid-cols-4 dark:border-slate-800">
-              {content.incidentSteps.map((step, index) => (
-                <li
-                  key={step.title}
-                  className={`py-6 md:px-6 ${
-                    index > 0
-                      ? "border-t border-slate-200 md:border-t-0 md:[&:nth-child(2n+1)]:border-l-0 md:[&:nth-child(n+3)]:border-t lg:border-l lg:[&:nth-child(n+3)]:border-t-0 dark:border-slate-800"
-                      : "md:pl-0"
-                  }`}
-                >
-                  <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">
-                    {String(index + 1).padStart(2, "0")}
-                  </p>
-                  <h3 className="mt-3 font-semibold text-slate-950 dark:text-white">{step.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{step.body}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        <section id="responsible-disclosure" className="scroll-mt-20 border-t border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40">
-          <div className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
-            <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{content.disclosureLabel}</p>
-            <div className="mt-3 grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)]">
-              <div>
-                <h2 className="text-3xl font-semibold text-slate-950 dark:text-white">{content.disclosureTitle}</h2>
-                <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">{content.disclosureBody}</p>
-              </div>
-              <ul className="border-t border-slate-200 dark:border-slate-800">
-                {content.disclosureRules.map((rule) => (
-                  <li key={rule} className="border-b border-slate-200 py-4 text-sm leading-6 text-slate-600 dark:border-slate-800 dark:text-slate-300">{rule}</li>
+      <MarketingSection
+        tone="tint"
+        title={content.responsibilityLabel}
+        subtitle={content.responsibilityTitle}
+        intro={<p>{content.responsibilityBody}</p>}
+      >
+        <div className="grid gap-6 lg:grid-cols-3">
+          {content.responsibilities.map((responsibility, index) => (
+            <MarketingCard key={responsibility.title} title={responsibility.title} delay={index * 70}>
+              <ul className="mt-3 space-y-3 pl-5">
+                {responsibility.items.map((item) => (
+                  <li key={item} className="list-disc pl-1 marker:text-blue-600">{item}</li>
                 ))}
               </ul>
-            </div>
+            </MarketingCard>
+          ))}
+        </div>
+      </MarketingSection>
 
-            <div className="mt-10 rounded-lg border border-blue-700 bg-blue-700 px-6 py-8 text-white dark:border-blue-600 dark:bg-blue-800 sm:px-8">
-              <div className="flex flex-wrap items-center justify-between gap-6">
-                <div>
-                  <p className="font-semibold">{content.disclosureEmail}</p>
-                  <p className="mt-2 text-sm text-blue-100">{content.relatedTitle}</p>
-                  <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
-                    <Link href="/privacy" className="text-white hover:underline">{content.privacy}</Link>
-                    <Link href="/terms" className="text-white hover:underline">{content.terms}</Link>
-                    <Link href="/cookies" className="text-white hover:underline">{content.cookies}</Link>
-                    <Link href="/help" className="text-white hover:underline">{content.help}</Link>
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-3">
-                  <a
-                    href="mailto:tdjotio@gmail.com?subject=YowSpare%20security%20report"
-                    className="inline-flex min-h-11 items-center rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                  >
-                    {content.emailAction}
-                  </a>
-                  <Link
-                    href="/contact"
-                    className="inline-flex min-h-11 items-center rounded-md border border-blue-300 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                  >
-                    {content.contactAction}
-                  </Link>
-                </div>
-              </div>
+      <MarketingSection>
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-start">
+          <Reveal3D>
+            <MarketingHeading
+              title={content.baselineLabel}
+              subtitle={content.baselineTitle}
+              intro={<p>{content.baselineBody}</p>}
+            />
+          </Reveal3D>
+          <Reveal3D delay={100}>
+            <ol className="divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
+              {content.baseline.map((item, index) => (
+                <li key={item} className="flex gap-4 p-4 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-blue-50 text-xs font-bold text-blue-700 dark:bg-blue-500/15 dark:text-blue-300">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ol>
+          </Reveal3D>
+        </div>
+      </MarketingSection>
+
+      <MarketingSection tone="tint">
+        <div className="grid gap-12 lg:grid-cols-2 lg:items-start">
+          <Reveal3D>
+            <MarketingHeading title={content.localTitle} intro={<p>{content.localBody}</p>} />
+          </Reveal3D>
+          <Reveal3D delay={100} className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+            <ul className="space-y-4 text-sm leading-6 text-slate-600 dark:text-slate-300">
+              {content.localActions.map((item) => (
+                <li key={item} className="flex gap-3">
+                  <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </Reveal3D>
+        </div>
+      </MarketingSection>
+
+      <MarketingSection title={content.assuranceLabel} subtitle={content.assuranceTitle} intro={<p>{content.assuranceBody}</p>}>
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          {content.assuranceItems.map((item, index) => (
+            <MarketingCard key={item.title} title={item.title} delay={index * 70}>
+              <p>{item.body}</p>
+            </MarketingCard>
+          ))}
+        </div>
+
+        <Reveal3D className="mt-10 grid gap-8 rounded-2xl border border-blue-100 bg-[#f6f9fc] p-6 sm:p-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] dark:border-slate-800 dark:bg-slate-900">
+          <div>
+            <h3 className="text-xl font-semibold text-slate-950 dark:text-white">{content.roadmapTitle}</h3>
+            <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{content.roadmapBody}</p>
+          </div>
+          <ul className="space-y-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
+            {content.roadmap.map((item) => (
+              <li key={item} className="flex gap-3">
+                <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </Reveal3D>
+      </MarketingSection>
+
+      <MarketingSection
+        id="incident-response"
+        tone="tint"
+        className="scroll-mt-20"
+        title={content.incidentLabel}
+        subtitle={content.incidentTitle}
+        intro={<p>{content.incidentBody}</p>}
+      >
+        <ol className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          {content.incidentSteps.map((step, index) => (
+            <li key={step.title} className="h-full">
+              <MarketingCard index={String(index + 1).padStart(2, "0")} title={step.title} delay={index * 70}>
+                <p>{step.body}</p>
+              </MarketingCard>
+            </li>
+          ))}
+        </ol>
+      </MarketingSection>
+
+      <MarketingSection id="responsible-disclosure" className="scroll-mt-20">
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:items-start">
+          <Reveal3D>
+            <MarketingHeading
+              title={content.disclosureLabel}
+              subtitle={content.disclosureTitle}
+              intro={<p>{content.disclosureBody}</p>}
+            />
+          </Reveal3D>
+          <Reveal3D delay={100} className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+            <ul className="space-y-4 text-sm leading-6 text-slate-600 dark:text-slate-300">
+              {content.disclosureRules.map((rule) => (
+                <li key={rule} className="flex gap-3">
+                  <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600" />
+                  <span>{rule}</span>
+                </li>
+              ))}
+            </ul>
+          </Reveal3D>
+        </div>
+      </MarketingSection>
+
+      <MarketingCtaPanel
+        title={content.emailAction}
+        subtitle={content.disclosureEmail}
+        body={
+          <div>
+            <p>{content.relatedTitle}</p>
+            <div className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm font-semibold">
+              <Link href="/privacy" className="text-blue-700 hover:underline dark:text-blue-400">{content.privacy}</Link>
+              <Link href="/terms" className="text-blue-700 hover:underline dark:text-blue-400">{content.terms}</Link>
+              <Link href="/cookies" className="text-blue-700 hover:underline dark:text-blue-400">{content.cookies}</Link>
+              <Link href="/help" className="text-blue-700 hover:underline dark:text-blue-400">{content.help}</Link>
             </div>
           </div>
-        </section>
-      </main>
+        }
+        actions={
+          <>
+            <a href={`mailto:${YOWSPARE_CONTACT_EMAIL}?subject=YowSpare%20security%20report`} className={marketingPrimaryButton}>
+              {content.emailAction}
+            </a>
+            <Link href="/contact" className={marketingSecondaryButton}>
+              {content.contactAction}
+            </Link>
+          </>
+        }
+      />
     </div>
   );
 }

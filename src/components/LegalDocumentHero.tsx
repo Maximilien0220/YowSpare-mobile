@@ -1,7 +1,6 @@
 import MarketingPageHero from "@/components/MarketingPageHero";
 
 type LegalDocumentHeroProps = {
-  eyebrow: string;
   title: string;
   introduction: string;
   metadata?: Array<{
@@ -11,14 +10,12 @@ type LegalDocumentHeroProps = {
 };
 
 export default function LegalDocumentHero({
-  eyebrow,
   title,
   introduction,
   metadata = [],
 }: LegalDocumentHeroProps) {
   return (
     <MarketingPageHero
-      eyebrow={eyebrow}
       title={title}
       body={introduction}
       align="left"

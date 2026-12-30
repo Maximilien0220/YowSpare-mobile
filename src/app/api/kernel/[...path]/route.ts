@@ -4,6 +4,7 @@ import {
 } from "@/lib/server/kernelUrl";
 
 const KERNEL_PUBLIC_AUTH_PATHS = new Set([
+  "api/employees/invitations/accept",
   "api/auth/sign-up",
   "api/auth/signup",
   "api/auth/discover-contexts",
@@ -55,7 +56,10 @@ const buildHeaders = (request: Request, upstreamPath: string) => {
   headers.set("X-Api-Key", apiKey);
 
   if (KERNEL_PUBLIC_AUTH_PATHS.has(upstreamPath)) {
+    headers.delete("Authorization");
     headers.delete("X-Tenant-Id");
+    headers.delete("X-Organization-Id");
+    headers.delete("X-Agency-Id");
   }
 
   return headers;

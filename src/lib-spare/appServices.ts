@@ -1,4 +1,4 @@
-import { getDefaultHeaders } from "@/lib/api";
+import { getDefaultHeaders, getOrganizationId } from "@/lib/api";
 import { withAppBasePath } from "@/lib/basePath";
 import type { InvitationDto } from "@/lib-spare/models/InvitationDto";
 
@@ -393,20 +393,6 @@ export const WarehousesService = {
     ),
 };
 
-export const AnalyticsService = {
-  listReorderRecommendations: (agencyId: string) =>
-    request<AnalyticsRecommendation[]>(
-      sparePath(`/analytics/reorder-recommendations${queryString({ agencyId })}`),
-    ),
-  recomputeReorderRecommendations: (agencyId: string, days?: number) =>
-    request<AnalyticsRecommendation[]>(
-      sparePath(
-        `/analytics/reorder-recommendations/recompute${queryString({ agencyId, days })}`,
-      ),
-      { method: "POST" },
-    ),
-};
-
 export const DepartmentsService = {
   list: (agencyId?: string) =>
     MaterialOperationsControllerService.listDepartments(agencyId, undefined),
@@ -452,11 +438,16 @@ export const ReceiptsService = {
 };
 
 export const InvitationsService = {
-  send: (requestBody: SendInvitationRequest) =>
-    requestJson<InvitationDto>(sparePath("/invitations"), requestBody),
-  validate: (token: string) =>
-    request<InvitationDto>(sparePath(`/invitations/validate/${enc(token)}`)),
-  list: () => request<InvitationDto[]>(sparePath("/invitations")),
+  send: (requestBody: SendInvitationRequest) => {
+    const organizationId = requestBody.organizationId || getOrganizationId();
+    if (!organizationId) return Promise.reject(new Error("No active organization is selected."));
+    return requestJson<InvitationDto>(
+      `/api/tiers/employees${queryString({ organizationId })}`, requestBody);
+  },
+  list: async () => {
+    const members = await request<InvitationDto[]>("/api/tiers/employees");
+    return members.filter((member) => member.status === "PENDING");
+  },
   cancel: (id: string) =>
-    request<void>(sparePath(`/invitations/${enc(id)}`), { method: "DELETE" }),
+    request<void>(`/api/tiers/employees/${enc(id)}`, { method: "DELETE" }),
 };

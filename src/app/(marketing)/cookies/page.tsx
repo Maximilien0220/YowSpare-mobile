@@ -3,6 +3,7 @@
 import LegalDocumentHero from "@/components/LegalDocumentHero";
 import MarketingReveal from "@/components/MarketingReveal";
 import { useT } from "@/components/i18n/useT";
+import { YOWSPARE_CONTACT_EMAIL } from "@/lib/company";
 
 type NoticeSection = {
   id: string;
@@ -203,7 +204,7 @@ const copy: Record<"en" | "fr", NoticeCopy> = {
         title: "14. Changes and contact",
         paragraphs: [
           "YowSpare may update this Notice when product capabilities, storage methods, providers, advertising practices, or legal requirements change. Material changes will be communicated through the Service, email, or another appropriate channel when required.",
-          "Questions about cookies, advertising, local storage, or privacy choices can be sent to tdjotio@gmail.com. Applicable privacy and electronic-communications laws, including the GDPR where relevant, may affect the rights and controls available to a particular person.",
+          "Questions about cookies, advertising, local storage, or privacy choices can be sent to " + YOWSPARE_CONTACT_EMAIL + ". Applicable privacy and electronic-communications laws, including the GDPR where relevant, may affect the rights and controls available to a particular person.",
         ],
       },
     ],
@@ -374,7 +375,7 @@ const copy: Record<"en" | "fr", NoticeCopy> = {
         title: "14. Modifications et contact",
         paragraphs: [
           "YowSpare peut mettre cette Notice à jour lorsque les fonctions, méthodes de stockage, prestataires, pratiques publicitaires ou obligations légales évoluent. Les changements importants seront communiqués dans le Service, par email ou par un autre canal adapté lorsque cela est requis.",
-          "Les questions sur les cookies, la publicité, le stockage local ou les choix de confidentialité peuvent être envoyées à tdjotio@gmail.com. Les lois applicables en matière de confidentialité et de communications électroniques, notamment le RGPD lorsqu'il est pertinent, peuvent déterminer les droits disponibles pour une personne.",
+          "Les questions sur les cookies, la publicité, le stockage local ou les choix de confidentialité peuvent être envoyées à " + YOWSPARE_CONTACT_EMAIL + ". Les lois applicables en matière de confidentialité et de communications électroniques, notamment le RGPD lorsqu'il est pertinent, peuvent déterminer les droits disponibles pour une personne.",
         ],
       },
     ],
@@ -393,7 +394,6 @@ export default function CookiesPage() {
   return (
     <div className="w-full bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <LegalDocumentHero
-        eyebrow={content.label}
         title={content.title}
         introduction={content.introduction}
       />
@@ -418,7 +418,7 @@ export default function CookiesPage() {
             </nav>
           </aside>
 
-          <main className="min-w-0">
+          <article className="min-w-0">
             <MarketingReveal className="border-y border-slate-200 py-8 dark:border-slate-800">
               <h2 className="text-2xl font-semibold text-slate-950 dark:text-white">{content.overviewTitle}</h2>
               <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{content.overviewBody}</p>
@@ -450,9 +450,9 @@ export default function CookiesPage() {
                       <h3 className="text-lg font-semibold text-slate-950 dark:text-white">{item.category}</h3>
                       <span className="text-xs font-semibold text-blue-700 dark:text-blue-400">{item.status}</span>
                     </div>
-                    <p className="mt-5 text-xs font-semibold uppercase text-blue-700 dark:text-blue-400">{content.purposeHeader}</p>
+                    <p className="mt-5 text-sm font-semibold text-blue-700 dark:text-blue-400">{content.purposeHeader}</p>
                     <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{item.purpose}</p>
-                    <p className="mt-5 text-xs font-semibold uppercase text-blue-700 dark:text-blue-400">{content.examplesHeader}</p>
+                    <p className="mt-5 text-sm font-semibold text-blue-700 dark:text-blue-400">{content.examplesHeader}</p>
                     <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{item.examples}</p>
                   </article>
                 ))}
@@ -463,7 +463,7 @@ export default function CookiesPage() {
               <NoticeSectionBlock key={section.id} section={section} />
             ))}
 
-          </main>
+          </article>
         </div>
       </div>
     </div>

@@ -85,6 +85,9 @@ export type Agency = JsonObject & {
   timezone?: string;
   headquarter?: boolean;
   isHeadquarter?: boolean;
+  active?: boolean;
+  agencyType?: string;
+  location?: string;
 };
 
 export type AgencyRequest = JsonObject & {
@@ -535,7 +538,7 @@ export const AuthenticationService = {
   confirmMfa: (requestBody: { challengeToken: string; code: string }) =>
     requestJson<User>("/api/auth/mfa/confirm", requestBody),
   acceptInvitation: (requestBody: unknown) =>
-    requestJson<AuthPayload>("/api/auth/accept-invitation", requestBody),
+    requestJson<OrganizationMember>("/api/kernel/api/employees/invitations/accept", requestBody),
 };
 
 export const UsersService = {
@@ -632,6 +635,26 @@ export const CommercialPlansService = {
     ),
 };
 
+const mapAgencyResponse = (agency: Agency): Agency => ({
+  ...agency,
+  address: typeof agency.location === "string" ? agency.location : agency.address,
+  type: typeof agency.agencyType === "string" ? agency.agencyType : agency.type,
+  headquarter: agency.isHeadquarter ?? agency.headquarter,
+});
+
+const mapAgencyRequest = (body: JsonObject): JsonObject => {
+  const { address, type, headquarter, timezone, ...fields } = body;
+  // The organization API stores location/type/headquarters using these names.
+  // Timezone has no corresponding field in the agency API.
+  void timezone;
+  return {
+    ...fields,
+    location: address ?? fields.location,
+    agencyType: type === "HQ" ? "BRANCH" : type ?? fields.agencyType,
+    isHeadquarter: headquarter ?? fields.isHeadquarter ?? type === "HQ",
+  };
+};
+
 export const AgenciesService = {
   getAgencies: async () => {
     const organizationId = getOrganizationId();
@@ -640,7 +663,7 @@ export const AgenciesService = {
       kernelPath(
         `/api/organizations/${encodeURIComponent(organizationId)}/agencies`,
       ),
-    );
+    ).then((agencies) => agencies.map(mapAgencyResponse));
   },
   createAgency: (requestBody: JsonObject) => {
     const organizationId = requireOrganizationId();
@@ -648,8 +671,8 @@ export const AgenciesService = {
       kernelPath(
         `/api/organizations/${encodeURIComponent(organizationId)}/agencies`,
       ),
-      requestBody,
-    );
+      mapAgencyRequest(requestBody),
+    ).then(mapAgencyResponse);
   },
   updateAgency: (agencyId: string, requestBody: JsonObject) => {
     const organizationId = requireOrganizationId();
@@ -657,18 +680,9 @@ export const AgenciesService = {
       kernelPath(
         `/api/organizations/${encodeURIComponent(organizationId)}/agencies/${encodeURIComponent(agencyId)}`,
       ),
-      requestBody,
+      mapAgencyRequest(requestBody),
       "PATCH",
-    );
-  },
-  deleteAgency: (agencyId: string) => {
-    const organizationId = requireOrganizationId();
-    return request<unknown>(
-      kernelPath(
-        `/api/organizations/${encodeURIComponent(organizationId)}/agencies/${encodeURIComponent(agencyId)}`,
-      ),
-      { method: "DELETE" },
-    );
+    ).then(mapAgencyResponse);
   },
 };
 

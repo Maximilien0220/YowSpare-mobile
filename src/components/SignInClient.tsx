@@ -54,7 +54,10 @@ export default function SignInClient() {
 
   const getErrorMessage = (err: unknown) => {
     if (typeof err === "object" && err && "body" in err) {
-      const body = (err as { body?: { message?: string } }).body;
+      const body = (err as { body?: { message?: string; errorCode?: string } }).body;
+      if (body?.errorCode === "KERNEL_AUTH_UNAUTHORIZED") {
+        return t("auth.error.unauthorized");
+      }
       if (body?.message) return body.message;
     }
     if (typeof err === "object" && err && "message" in err) {
@@ -531,7 +534,7 @@ export default function SignInClient() {
                     ? handleConfirmMfa
                     : handleLogin
               }
-              className="mt-6 w-full rounded-xl bg-black px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-black"
+              className="mt-6 w-full rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_10px_30px_-10px_rgba(37,99,235,0.7)] transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {loading
                 ? pendingContext

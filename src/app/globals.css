@@ -389,3 +389,250 @@
     animation: none;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Landing page — premium motion (CSS 3D, mobile friendly, reduced-motion safe)
+   --------------------------------------------------------------------------- */
+
+.dark .landing-grid-floor {
+  --grid-line: rgba(96, 165, 250, 0.2);
+}
+
+.landing-intro > * {
+  animation: fade-in-up 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.landing-intro > *:nth-child(2) {
+  animation-delay: 80ms;
+}
+.landing-intro > *:nth-child(3) {
+  animation-delay: 160ms;
+}
+.landing-intro > *:nth-child(4) {
+  animation-delay: 240ms;
+}
+
+.landing-grid-floor {
+  position: absolute;
+  left: -50%;
+  right: -50%;
+  bottom: -8%;
+  height: 62%;
+  background-image:
+    linear-gradient(var(--grid-line, rgba(37, 99, 235, 0.12)) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line, rgba(37, 99, 235, 0.12)) 1px, transparent 1px);
+  background-size: 56px 56px;
+  transform: perspective(700px) rotateX(62deg);
+  transform-origin: center top;
+  mask-image: linear-gradient(to bottom, transparent, black 30%, black 55%, transparent);
+  animation: landing-grid-scroll 5s linear infinite;
+}
+
+@keyframes landing-grid-scroll {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 56px;
+  }
+}
+
+.landing-float {
+  animation: landing-float 7s ease-in-out infinite;
+}
+
+@keyframes landing-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+/* Hero product shot: tilted back at rest, flattens as the visitor scrolls. */
+.landing-hero-tilt {
+  transform-origin: center top;
+  transform: rotateX(calc((1 - var(--hero-p, 0)) * 20deg + var(--tilt-y, 0deg))) rotateY(var(--tilt-x, 0deg))
+    scale(calc(0.93 + var(--hero-p, 0) * 0.07));
+  transition: transform 0.25s ease-out;
+}
+
+.landing-feature-tilt {
+  transform: rotateY(calc(var(--base-ry, 0deg) + var(--tilt-x, 0deg))) rotateX(calc(4deg + var(--tilt-y, 0deg)));
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.landing-feature-tilt:hover {
+  --base-ry: 0deg;
+}
+
+/* Scroll-triggered 3D reveal. */
+.landing-reveal {
+  opacity: 0;
+  transform: perspective(1200px) translate3d(0, 48px, 0) rotateX(14deg);
+  transition:
+    opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--delay, 0ms);
+}
+.landing-reveal[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Exploded inventory record. */
+.record-stage {
+  transform: rotateX(calc(10deg + var(--tilt-y, 0deg))) rotateY(calc(-12deg + var(--tilt-x, 0deg)));
+  transition: transform 0.4s ease-out;
+}
+
+.record-orbit {
+  transform: translate(-50%, -50%) translateZ(-60px) scale(calc(0.6 + var(--record-p, 0) * 0.4));
+  opacity: calc(var(--record-p, 0) * 0.9);
+  transition:
+    transform 0.3s ease-out,
+    opacity 0.3s ease-out;
+}
+
+.record-layer {
+  transform: translate(-50%, -50%)
+    translate3d(
+      calc(var(--tx) * var(--record-p, 0) * var(--spread, 1)),
+      calc(var(--ty) * var(--record-p, 0)),
+      calc(var(--tz) * var(--record-p, 0) - 120px)
+    )
+    rotateY(calc(var(--ry, 0deg) * var(--record-p, 0)));
+  opacity: calc(0.15 + var(--record-p, 0) * 0.85);
+  transition:
+    transform 0.3s ease-out,
+    opacity 0.3s ease-out;
+}
+
+/* Inventory flow: a parcel travels the track and lights each tile as it passes. */
+.flow-package {
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 9999px;
+  background: #fdba74;
+  box-shadow:
+    0 0 0 4px rgba(251, 146, 60, 0.25),
+    0 0 24px 6px rgba(251, 146, 60, 0.6);
+}
+
+.flow-package-x {
+  animation: flow-package-x 8s linear infinite;
+}
+
+.flow-package-y {
+  margin: 0 0 0 -7px;
+  animation: flow-package-y 8s linear infinite;
+}
+
+@keyframes flow-package-x {
+  0% {
+    left: 10%;
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  80% {
+    left: 90%;
+    opacity: 1;
+  }
+  88%,
+  100% {
+    left: 90%;
+    opacity: 0;
+  }
+}
+
+@keyframes flow-package-y {
+  0% {
+    top: 1.75rem;
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  80% {
+    top: calc(100% - 1.75rem);
+    opacity: 1;
+  }
+  88%,
+  100% {
+    top: calc(100% - 1.75rem);
+    opacity: 0;
+  }
+}
+
+.flow-tile {
+  transform: rotateX(14deg) rotateY(-12deg);
+  animation: flow-tile-bump 8s ease-out infinite;
+  animation-delay: var(--flow-delay, 0s);
+}
+
+.flow-tile-glow {
+  border: 2px solid rgba(253, 186, 116, 0.9);
+  box-shadow: 0 0 36px 6px rgba(251, 146, 60, 0.45);
+  opacity: 0;
+  animation: flow-tile-glow 8s ease-out infinite;
+  animation-delay: var(--flow-delay, 0s);
+}
+
+@keyframes flow-tile-bump {
+  0%,
+  16%,
+  100% {
+    transform: rotateX(14deg) rotateY(-12deg) translateZ(0);
+  }
+  4% {
+    transform: rotateX(4deg) rotateY(0deg) translateZ(24px);
+  }
+}
+
+@keyframes flow-tile-glow {
+  0% {
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  18%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-intro > *,
+  .landing-grid-floor,
+  .landing-float,
+  .flow-tile,
+  .flow-tile-glow {
+    animation: none;
+  }
+  .flow-package {
+    display: none !important;
+  }
+  .landing-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  /* Final, settled state without relying on the scroll script. */
+  .landing-hero-tilt {
+    --hero-p: 1;
+  }
+  .record-stage {
+    --record-p: 1;
+  }
+  .landing-hero-tilt,
+  .landing-feature-tilt,
+  .record-stage,
+  .record-layer,
+  .record-orbit {
+    transition: none;
+  }
+}

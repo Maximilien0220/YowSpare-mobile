@@ -21,6 +21,7 @@ const PUBLIC_AUTH_PATHS = new Set([
   "signup",
   "discover-contexts",
   "select-context",
+  "login/mfa/confirm",
   "discover-sign-up-contexts",
   "email-verification/confirm",
   "email-verification/resend",
@@ -174,9 +175,13 @@ const buildKernelHeaders = (
       : request.headers.get("x-agency-id");
 
   if (authorization) headers.set("Authorization", authorization);
+  else headers.delete("Authorization");
   if (tenantId) headers.set("X-Tenant-Id", tenantId);
+  else headers.delete("X-Tenant-Id");
   if (organizationId) headers.set("X-Organization-Id", organizationId);
+  else headers.delete("X-Organization-Id");
   if (agencyId) headers.set("X-Agency-Id", agencyId);
+  else headers.delete("X-Agency-Id");
 
   return headers;
 };
@@ -482,7 +487,7 @@ const handleConfirmLoginMfa = async (request: Request) => {
       mfaToken,
       code,
     },
-    { tenantId, organizationId },
+    { ...PUBLIC_AUTH_HEADER_OVERRIDES, tenantId, organizationId },
   );
   const session = isJsonObject(response.payload.data)
     ? (response.payload.data as LoginSession)
@@ -587,10 +592,10 @@ const handleKernelError = (error: unknown) => {
         data: null,
         message:
           status === 401
-            ? "KernelCore rejected the configured client credentials. Check KERNEL_CORE_CLIENT_ID and KERNEL_CORE_API_KEY for the deployed API."
+            ? "Authentication could not be completed. Please start sign-in again."
             : message,
         errorCode:
-          status === 401 ? "KERNEL_CLIENT_UNAUTHORIZED" : "KERNEL_API_ERROR",
+          status === 401 ? "KERNEL_AUTH_UNAUTHORIZED" : "KERNEL_API_ERROR",
       },
       { status },
     );

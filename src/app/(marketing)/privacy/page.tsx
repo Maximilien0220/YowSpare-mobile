@@ -3,6 +3,7 @@
 import LegalDocumentHero from "@/components/LegalDocumentHero";
 import MarketingReveal from "@/components/MarketingReveal";
 import { useT } from "@/components/i18n/useT";
+import { YOWSPARE_CONTACT_EMAIL } from "@/lib/company";
 
 type PrivacySection = {
   id: string;
@@ -185,7 +186,7 @@ const copy: Record<"en" | "fr", PrivacyCopy> = {
         title: "12. Privacy rights and requests",
         paragraphs: [
           "Subject to applicable law, a person may have rights to request access, correction, deletion, restriction, objection, or portability of personal data, to withdraw consent, and to lodge a complaint with a competent authority. These rights can be limited where another person's rights, security, legal privilege, recordkeeping duties, or other lawful exceptions apply.",
-          "Requests about Customer-controlled organization data should normally be sent first to the relevant organization administrator. Requests about YowSpare-controlled data can be sent to tdjotio@gmail.com. We may verify identity and authority before acting. Authorized agents must provide evidence of their mandate.",
+          "Requests about Customer-controlled organization data should normally be sent first to the relevant organization administrator. Requests about YowSpare-controlled data can be sent to " + YOWSPARE_CONTACT_EMAIL + ". We may verify identity and authority before acting. Authorized agents must provide evidence of their mandate.",
         ],
       },
       {
@@ -364,7 +365,7 @@ const copy: Record<"en" | "fr", PrivacyCopy> = {
         title: "12. Droits et demandes",
         paragraphs: [
           "Sous réserve de la loi applicable, une personne peut disposer de droits d'accès, de rectification, de suppression, de limitation, d'opposition ou de portabilité, du droit de retirer son consentement et de saisir une autorité compétente. Ces droits peuvent être limités par les droits d'autrui, la sécurité, le secret professionnel, les obligations d'archivage ou d'autres exceptions légales.",
-          "Les demandes relatives aux données contrôlées par une organisation cliente doivent normalement être adressées d'abord à son administrateur. Les demandes relatives aux données contrôlées par YowSpare peuvent être envoyées à tdjotio@gmail.com. Nous pouvons vérifier l'identité et le pouvoir du demandeur avant d'agir. Les mandataires doivent justifier leur mandat.",
+          "Les demandes relatives aux données contrôlées par une organisation cliente doivent normalement être adressées d'abord à son administrateur. Les demandes relatives aux données contrôlées par YowSpare peuvent être envoyées à " + YOWSPARE_CONTACT_EMAIL + ". Nous pouvons vérifier l'identité et le pouvoir du demandeur avant d'agir. Les mandataires doivent justifier leur mandat.",
         ],
       },
       {
@@ -407,7 +408,6 @@ export default function PrivacyPage() {
   return (
     <div className="w-full bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <LegalDocumentHero
-        eyebrow={content.label}
         title={content.title}
         introduction={content.introduction}
       />
@@ -432,7 +432,7 @@ export default function PrivacyPage() {
             </nav>
           </aside>
 
-          <main className="min-w-0">
+          <article className="min-w-0">
             <MarketingReveal className="border-y border-slate-200 py-8 dark:border-slate-800">
               <h2 className="text-2xl font-semibold text-slate-950 dark:text-white">{content.overviewTitle}</h2>
               <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{content.overviewBody}</p>
@@ -459,9 +459,9 @@ export default function PrivacyPage() {
                 {content.categories.map((item) => (
                   <article key={item.category} className="border-t border-slate-200 pt-6 dark:border-slate-800">
                     <h3 className="text-lg font-semibold text-slate-950 dark:text-white">{item.category}</h3>
-                    <p className="mt-5 text-xs font-semibold uppercase text-blue-700 dark:text-blue-400">{content.examplesHeader}</p>
+                    <p className="mt-5 text-sm font-semibold text-blue-700 dark:text-blue-400">{content.examplesHeader}</p>
                     <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{item.examples}</p>
-                    <p className="mt-5 text-xs font-semibold uppercase text-blue-700 dark:text-blue-400">{content.useHeader}</p>
+                    <p className="mt-5 text-sm font-semibold text-blue-700 dark:text-blue-400">{content.useHeader}</p>
                     <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{item.use}</p>
                   </article>
                 ))}
@@ -472,7 +472,7 @@ export default function PrivacyPage() {
               <PrivacySectionBlock key={section.id} section={section} />
             ))}
 
-          </main>
+          </article>
         </div>
       </div>
     </div>

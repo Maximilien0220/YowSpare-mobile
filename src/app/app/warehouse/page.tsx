@@ -1183,7 +1183,6 @@ export default function WarehousePage() {
  const agencyTypeLabel = () => {
  if (agencyType === "HQ" || agency?.isHeadquarter) return t("app.warehouse.context.type.hq");
  if (agencyType === "WAREHOUSE") return t("app.warehouse.context.type.warehouse");
- if (agencyType === "POS") return t("app.warehouse.context.type.pos");
  return agencyType || "—";
  };
 

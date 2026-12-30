@@ -41,21 +41,22 @@ export default function YowyobAccountGateway() {
   const content = copy[lang];
 
   return (
-    <main className="min-h-screen bg-slate-50 px-5 py-8 text-slate-950 dark:bg-slate-950 dark:text-white sm:px-8">
-      <div className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-6xl flex-col">
-        <header className="flex items-center justify-between gap-4">
+    <main className="flex min-h-screen flex-col bg-slate-50 text-slate-950 dark:bg-slate-950 dark:text-white">
+        <header className="flex items-center justify-between gap-4 border-b border-slate-200/70 bg-white/90 px-4 py-3 dark:border-slate-800 dark:bg-slate-950/90">
           <Link
             href="/"
             aria-label={content.back}
-            className="flex items-center gap-2.5 text-sm font-semibold"
+            className="flex items-center gap-2.5 text-base font-bold"
           >
-            <Image
-              src={withAppBasePath("/icons/yowspare-pwa-v5-192.png")}
-              alt=""
-              width={36}
-              height={36}
-              className="h-9 w-9 rounded-full object-cover"
-            />
+            <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
+              <Image
+                src={withAppBasePath("/icons/yowspare-pwa-v5-192.png")}
+                alt=""
+                width={36}
+                height={36}
+                className="h-full w-full rounded-full object-cover"
+              />
+            </span>
             <span>YowSpare</span>
           </Link>
 
@@ -69,19 +70,20 @@ export default function YowyobAccountGateway() {
                 type="button"
                 onClick={() => setLang(language)}
                 aria-pressed={lang === language}
-                className={`h-7 min-w-9 rounded px-2 text-xs font-semibold uppercase transition ${
+                className={`inline-flex h-7 min-w-9 items-center rounded px-2 text-xs font-semibold uppercase transition ${
                   lang === language
                     ? "bg-slate-950 text-white dark:bg-white dark:text-slate-950"
                     : "text-slate-500 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
                 }`}
               >
+                <span aria-hidden="true" className="mr-1">{language === "en" ? "🇬🇧" : "🇫🇷"}</span>
                 {language}
               </button>
             ))}
           </div>
         </header>
 
-        <section className="flex flex-1 items-center justify-center py-12">
+        <section className="flex flex-1 items-center justify-center px-5 py-12 sm:px-8">
           <div className="w-full max-w-xl rounded-lg border border-slate-200 bg-white px-6 py-8 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:px-10 sm:py-10">
             <div className="flex justify-center">
               <Image
@@ -140,7 +142,6 @@ export default function YowyobAccountGateway() {
             </p>
           </div>
         </section>
-      </div>
     </main>
   );
 }

@@ -5,6 +5,12 @@ import { useMemo, useState } from "react";
 
 import MarketingPageHero from "@/components/MarketingPageHero";
 import { useT } from "@/components/i18n/useT";
+import {
+  MarketingCtaPanel,
+  marketingPrimaryButton,
+  marketingSecondaryButton,
+} from "@/components/marketing/MarketingSection";
+import { YOWSPARE_CONTACT_EMAIL } from "@/lib/company";
 
 type Language = "en" | "fr";
 type LocalizedText = Record<Language, string>;
@@ -400,8 +406,8 @@ const articles: HelpArticle[] = [
     categoryId: "troubleshooting",
     title: { en: "Fix missing organization or agency context", fr: "Corriger un contexte d'organisation ou d'agence manquant" },
     summary: {
-      en: "Restore the business headers required by organization-scoped API operations.",
-      fr: "Rétablir le contexte métier requis par les opérations API liées à une organisation.",
+      en: "Restore the organization and agency context needed to load your workspace data.",
+      fr: "Rétablir le contexte d'organisation et d'agence nécessaire pour charger les données de votre espace.",
     },
     steps: {
       en: [
@@ -497,7 +503,6 @@ const pageCopy = {
       "Send a concise diagnostic report for technical or operational issues. Response targets depend on your subscription plan or Order Form.",
     emailSupport: "Email support",
     contactTeam: "Contact the team",
-    supportEmail: "tdjotio@gmail.com",
     supportNote: "Do not send passwords, MFA codes, access tokens, API keys, or client secrets.",
   },
   fr: {
@@ -519,7 +524,6 @@ const pageCopy = {
       "Envoyez un diagnostic concis pour tout problème technique ou opérationnel. Les délais de réponse dépendent de votre offre ou Bon de commande.",
     emailSupport: "Écrire au support",
     contactTeam: "Contacter l'équipe",
-    supportEmail: "tdjotio@gmail.com",
     supportNote: "N'envoyez jamais de mot de passe, code MFA, jeton d'accès, clé API ou secret client.",
   },
 } satisfies Record<Language, Record<string, string>>;
@@ -564,7 +568,6 @@ export default function HelpPage() {
   return (
     <div className="w-full bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <MarketingPageHero
-        eyebrow={content.label}
         title={content.title}
         body={content.introduction}
         align="left"
@@ -586,7 +589,7 @@ export default function HelpPage() {
         }
       />
 
-      <main className="mx-auto max-w-7xl px-6 py-12 lg:px-8 lg:py-16">
+      <div className="mx-auto max-w-7xl px-6 py-16 lg:px-8 lg:py-20">
         <section aria-labelledby="browse-help-title">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -652,7 +655,7 @@ export default function HelpPage() {
 
             <div className="mt-8 min-w-0 lg:mt-0">
               {visibleArticles.length ? (
-                <div className="border-t border-slate-200 dark:border-slate-800">
+                <div className="grid gap-3">
                   {visibleArticles.map((article) => {
                     const category = categories.find((item) => item.id === article.categoryId);
 
@@ -660,20 +663,28 @@ export default function HelpPage() {
                       <details
                         id={article.id}
                         key={article.id}
-                        className="scroll-mt-24 border-b border-slate-200 py-1 dark:border-slate-800"
+                        className="group scroll-mt-24 rounded-2xl border border-slate-200 bg-white transition open:border-blue-200 open:shadow-[0_18px_50px_-30px_rgba(37,99,235,0.45)] hover:border-blue-200 dark:border-slate-800 dark:bg-slate-900"
                       >
-                        <summary className="cursor-pointer py-5 text-slate-950 marker:text-blue-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600 dark:text-white">
-                          <span className="ml-2 inline-flex max-w-[calc(100%_-_2rem)] flex-col align-top">
-                            <span className="text-xs font-semibold uppercase text-blue-700 dark:text-blue-400">
+                        <summary className="flex cursor-pointer list-none items-start justify-between gap-6 p-5 text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-white [&::-webkit-details-marker]:hidden">
+                          <span className="min-w-0">
+                            <span className="text-sm font-medium text-blue-700 dark:text-blue-400">
                               {category?.title[language]}
                             </span>
-                            <span className="mt-1 text-lg font-semibold leading-7">{article.title[language]}</span>
-                            <span className="mt-2 text-sm font-normal leading-6 text-slate-500 dark:text-slate-400">
+                            <span className="mt-1 block text-lg font-semibold leading-7">{article.title[language]}</span>
+                            <span className="mt-1 block text-sm font-normal leading-6 text-slate-500 dark:text-slate-400">
                               {article.summary[language]}
                             </span>
                           </span>
+                          <span
+                            aria-hidden="true"
+                            className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition group-open:rotate-180 group-open:border-blue-300 group-open:text-blue-600 dark:border-slate-700"
+                          >
+                            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2}>
+                              <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                          </span>
                         </summary>
-                        <div className="pb-7 pl-7 pr-2 sm:pl-9">
+                        <div className="border-t border-slate-100 p-5 dark:border-slate-800">
                           <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{content.steps}</h3>
                           <ol className="mt-4 space-y-3 text-[15px] leading-7 text-slate-600 dark:text-slate-300">
                             {article.steps[language].map((step, index) => (
@@ -698,31 +709,27 @@ export default function HelpPage() {
           </div>
         </section>
 
-        <section className="mt-16 rounded-lg border border-blue-700 bg-blue-700 px-6 py-8 text-white dark:border-blue-600 dark:bg-blue-800 sm:px-8">
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
-            <div>
-              <h2 className="text-xl font-semibold">{content.supportTitle}</h2>
-              <p className="mt-3 max-w-2xl text-sm leading-6 text-blue-100">{content.supportBody}</p>
-              <p className="mt-3 text-sm font-medium text-blue-100">{content.supportNote}</p>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <a
-                href="mailto:tdjotio@gmail.com?subject=YowSpare%20support%20request"
-                className="inline-flex min-h-11 items-center rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-              >
-                {content.emailSupport}
-              </a>
-              <Link
-                href="/contact"
-                className="inline-flex min-h-11 items-center rounded-md border border-blue-300 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-              >
-                {content.contactTeam}
-              </Link>
-            </div>
-          </div>
-          <p className="mt-6 border-t border-blue-500 pt-4 text-sm text-blue-100">{content.supportEmail}</p>
-        </section>
-      </main>
+      </div>
+
+      <MarketingCtaPanel
+        title={content.supportTitle}
+        body={
+          <>
+            <p>{content.supportBody}</p>
+            <p className="mt-3 text-sm font-medium text-slate-700 dark:text-slate-200">{content.supportNote}</p>
+          </>
+        }
+        actions={
+          <>
+            <a href={`mailto:${YOWSPARE_CONTACT_EMAIL}?subject=YowSpare%20support%20request`} className={marketingPrimaryButton}>
+              {content.emailSupport}
+            </a>
+            <Link href="/contact" className={marketingSecondaryButton}>
+              {content.contactTeam}
+            </Link>
+          </>
+        }
+      />
     </div>
   );
 }

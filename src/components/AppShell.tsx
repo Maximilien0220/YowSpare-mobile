@@ -12,14 +12,6 @@ import { setAgencyId, setAuthToken, setOrganizationId, setTenantId } from "@/lib
 import { useT } from "@/components/i18n/useT";
 import { THEME_CHANGE_EVENT, initTheme, readThemeFromDom, setTheme } from "@/lib/theme";
 import { BusinessActorsService, OrganizationsService, UsersService } from "@/lib";
-import {
- extractOrganizationLogoFileId,
- getOrganizationLogoBlobUrl,
- normalizeOrganizationLogoUri,
- ORGANIZATION_LOGO_UPDATED_EVENT,
- readOrganizationLogoCache,
- type OrganizationLogoUpdatedDetail,
-} from "@/lib/organizationLogo";
 import { splitPersonName } from "@/lib/personName";
 import { imageFileUrl, userProfilePhotoFileId } from "@/lib/imageFiles";
 import { withAppBasePath } from "@/lib/basePath";
@@ -30,7 +22,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
  const { t } = useT();
  const [ready, setReady] = useState(false);
  const [isAsideOpen, setIsAsideOpen] = useState(true);
- const [enterpriseLogoSrc, setEnterpriseLogoSrc] = useState("");
  const [isDark, setIsDark] = useState(false);
  const [pageSearch, setPageSearch] = useState("");
 
@@ -123,61 +114,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
  }, [setTenant, tenant?.id, token, user?.organizationId]);
 
  useEffect(() => {
- let cancelled = false;
-
- const load = async () => {
- const organizationId = tenant?.id || user?.organizationId || "";
- const tenantId = user?.tenantId || "";
- const cachedLogo = readOrganizationLogoCache(organizationId);
-
- const normalized = normalizeOrganizationLogoUri(tenant?.logoUri || cachedLogo.uri);
- const logoIdFromUri = extractOrganizationLogoFileId(normalized);
- const logoId = tenant?.logoId || logoIdFromUri || cachedLogo.fileId;
-
- if (normalized && !logoIdFromUri) {
- if (!cancelled) setEnterpriseLogoSrc(normalized);
- return;
- }
-
- if (!logoId || !token) {
- if (!cancelled) setEnterpriseLogoSrc("");
- return;
- }
-
- try {
- const nextObjectUrl = await getOrganizationLogoBlobUrl({
- fileId: logoId,
- organizationId,
- token,
- tenantId,
- });
- if (!cancelled) setEnterpriseLogoSrc(nextObjectUrl);
- } catch {
- if (!cancelled) setEnterpriseLogoSrc("");
- }
- };
-
- void load();
-
- return () => {
- cancelled = true;
- };
- }, [tenant?.id, tenant?.logoId, tenant?.logoUri, token, user?.organizationId, user?.tenantId]);
-
- useEffect(() => {
- const organizationId = tenant?.id || user?.organizationId || "";
- const syncLogo = (event: Event) => {
- const detail = (event as CustomEvent<OrganizationLogoUpdatedDetail>).detail;
- if (detail?.organizationId === organizationId && detail.src) {
- setEnterpriseLogoSrc(detail.src);
- }
- };
-
- window.addEventListener(ORGANIZATION_LOGO_UPDATED_EVENT, syncLogo);
- return () => window.removeEventListener(ORGANIZATION_LOGO_UPDATED_EVENT, syncLogo);
- }, [tenant?.id, user?.organizationId]);
-
- useEffect(() => {
  const sync = () => setIsDark(readThemeFromDom() === "dark");
  setIsDark(initTheme() === "dark");
  window.addEventListener(THEME_CHANGE_EVENT, sync);
@@ -195,6 +131,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
  .slice(0, 2)
  .join("")
  .toUpperCase() || "YS";
+ const displayName =
+ [user.firstName, user.lastName].filter(Boolean).join(" ") || user.email || "YowSpare";
  const profilePhotoFileId = userProfilePhotoFileId(user);
  const profilePhotoUrl =
  user.profilePhotoUrl || imageFileUrl(profilePhotoFileId);
@@ -214,34 +152,30 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
  isAsideOpen ? "translate-x-0" : "-translate-x-full"
  }`}
  >
- <div className="border-b border-border px-4 pb-3 pt-4">
- <div className="flex items-center gap-3">
- <div className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl border border-border bg-card text-muted-foreground">
- {enterpriseLogoSrc ? (
- <img
- src={enterpriseLogoSrc}
- alt={`${tenant?.name || "Enterprise"} logo`}
- className="h-full w-full object-cover"
- />
- ) : (
- <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6">
- <path d="M4 20V4h8v16M12 8h8v12" strokeLinecap="round" />
- <path d="M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2" strokeLinecap="round" />
- </svg>
- )}
- </div>
- <div className="min-w-0">
+ <div className="border-b border-border p-3">
  <Link
- href="/app/enterprise"
- className="block truncate text-base font-semibold tracking-tight text-foreground transition hover:text-primary"
+ href="/app/profile"
+ aria-label={t("app.profile.title")}
+ className="flex items-center gap-3 rounded-xl p-2 transition hover:bg-muted"
  >
- {tenant?.name || "YowSpare"}
+ <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full bg-muted text-sm font-medium text-foreground">
+ <FileImage
+ fileId={profilePhotoFileId}
+ src={profilePhotoUrl}
+ alt=""
+ className="h-full w-full object-cover"
+ fallback={initials}
+ />
+ </span>
+ <span className="min-w-0">
+ <span className="block truncate text-sm font-semibold text-foreground">
+ {displayName}
+ </span>
+ {user.email ? (
+ <span className="block truncate text-xs text-muted-foreground">{user.email}</span>
+ ) : null}
+ </span>
  </Link>
- <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
- {t("app.workspace.label")}
- </div>
- </div>
- </div>
  </div>
  <div className="min-h-0 flex-1">
  <Nav />
