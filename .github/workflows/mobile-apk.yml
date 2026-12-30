@@ -14,17 +14,13 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: mobile-${{ github.ref }}
-  cancel-in-progress: true
-
 defaults:
   run:
     working-directory: mobile
 
 jobs:
   apk:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
       # Identifiant du client public, qui n'est pas un secret.
