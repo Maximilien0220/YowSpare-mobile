@@ -17,6 +17,7 @@ const light = {
   accent: "#D9430D",
   danger: "#B3211B",
   ok: "#1D6B45",
+  onOk: "#FFFFFF",
 };
 
 const dark: typeof light = {
@@ -33,6 +34,7 @@ const dark: typeof light = {
   accent: "#FF8354",
   danger: "#FF8A80",
   ok: "#7BCBA0",
+  onOk: "#0A1222",
 };
 
 export type Colors = typeof light;

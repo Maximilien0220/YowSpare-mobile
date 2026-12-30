@@ -57,7 +57,8 @@ export default function OrderScreen() {
       <StatusStrip />
       {error ? <Message tone="danger" text={error} /> : null}
       <Section title={order.supplierName}>
-        <Fact label={statusText(t, "order", orderStatus(order))} value={order.expectedAt ? format.date(order.expectedAt) : " "} />
+        <Fact label={t("order.state")} value={statusText(t, "order", orderStatus(order))} />
+        <Fact label={t("order.delivery")} value={order.expectedAt && isReceivable(order) ? format.date(order.expectedAt) : undefined} />
         <Fact label={t("order.total")} value={typeof order.totalTtc === "number" ? format.number(order.totalTtc) : undefined} />
         {order.notes ? <Message text={order.notes} /> : null}
       </Section>

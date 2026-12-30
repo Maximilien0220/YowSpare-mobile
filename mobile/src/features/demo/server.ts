@@ -23,20 +23,20 @@ export const demoProfile: Profile = {
 type Row = [sku: string, name: string, category: string, min: number, max: number, douala: number, edea: number, bin: string, cost: number, unit: string];
 
 const ROWS: Row[] = [
-  ["RLT-6205-2RS", "Roulement à billes 6205 étanche", "TRANSMISSION", 10, 60, 42, 8, "A-01-3", 4200, "pièce"],
-  ["RLT-22212-E", "Roulement à rouleaux 22212", "TRANSMISSION", 4, 12, 3, 0, "A-01-4", 58000, "pièce"],
-  ["CRR-B54", "Courroie trapézoïdale B54", "TRANSMISSION", 8, 30, 8, 14, "A-02-1", 6500, "pièce"],
-  ["CHN-16B1", "Chaîne à rouleaux 16B-1", "TRANSMISSION", 5, 25, 17, 5, "A-02-3", 9800, "mètre"],
-  ["FLT-HYD-10", "Filtre hydraulique 10 microns", "HYDRAULIQUE", 6, 24, 0, 2, "B-01-2", 21500, "pièce"],
-  ["JNT-OR-50", "Joint torique nitrile 50 x 3", "HYDRAULIQUE", 50, 300, 184, 60, "B-01-5", 350, "pièce"],
-  ["FLX-R2-12", "Flexible haute pression 1/2", "HYDRAULIQUE", 6, 20, 11, 4, "B-02-1", 17400, "mètre"],
-  ["GRN-MEC-35", "Garniture mécanique 35 mm", "POMPES", 2, 8, 2, 1, "B-03-2", 74000, "pièce"],
-  ["TRB-CP-150", "Turbine de pompe 150 mm", "POMPES", 1, 4, 3, 0, "B-03-4", 132000, "pièce"],
-  ["CTC-3P-25", "Contacteur tripolaire 25 A", "ELECTRICITE", 5, 20, 13, 6, "C-01-1", 15800, "pièce"],
-  ["DJT-3P-16", "Disjoncteur tripolaire 16 A", "ELECTRICITE", 5, 20, 9, 3, "C-01-2", 12900, "pièce"],
-  ["CPT-IND-M18", "Capteur inductif M18", "ELECTRICITE", 4, 15, 4, 2, "C-02-3", 26400, "pièce"],
-  ["GRS-EP2-400", "Graisse EP2, cartouche 400 g", "CONSOMMABLES", 20, 100, 63, 25, "D-01-1", 3900, "cartouche"],
-  ["BLN-M12-60", "Boulon M12 x 60 classe 8.8", "CONSOMMABLES", 100, 800, 412, 150, "D-02-2", 280, "pièce"],
+  ["RLT-6205-2RS", "Roulement à billes 6205 étanche", "TRANSMISSION", 10, 60, 42, 8, "A-01-3", 4200, "pcs"],
+  ["RLT-22212-E", "Roulement à rouleaux 22212", "TRANSMISSION", 4, 12, 3, 0, "A-01-4", 58000, "pcs"],
+  ["CRR-B54", "Courroie trapézoïdale B54", "TRANSMISSION", 8, 30, 8, 14, "A-02-1", 6500, "pcs"],
+  ["CHN-16B1", "Chaîne à rouleaux 16B-1", "TRANSMISSION", 5, 25, 17, 5, "A-02-3", 9800, "m"],
+  ["FLT-HYD-10", "Filtre hydraulique 10 microns", "HYDRAULIQUE", 6, 24, 0, 2, "B-01-2", 21500, "pcs"],
+  ["JNT-OR-50", "Joint torique nitrile 50 x 3", "HYDRAULIQUE", 50, 300, 184, 60, "B-01-5", 350, "pcs"],
+  ["FLX-R2-12", "Flexible haute pression 1/2", "HYDRAULIQUE", 6, 20, 11, 4, "B-02-1", 17400, "m"],
+  ["GRN-MEC-35", "Garniture mécanique 35 mm", "POMPES", 2, 8, 2, 1, "B-03-2", 74000, "pcs"],
+  ["TRB-CP-150", "Turbine de pompe 150 mm", "POMPES", 1, 4, 3, 0, "B-03-4", 132000, "pcs"],
+  ["CTC-3P-25", "Contacteur tripolaire 25 A", "ELECTRICITE", 5, 20, 13, 6, "C-01-1", 15800, "pcs"],
+  ["DJT-3P-16", "Disjoncteur tripolaire 16 A", "ELECTRICITE", 5, 20, 9, 3, "C-01-2", 12900, "pcs"],
+  ["CPT-IND-M18", "Capteur inductif M18", "ELECTRICITE", 4, 15, 4, 2, "C-02-3", 26400, "pcs"],
+  ["GRS-EP2-400", "Graisse EP2, cartouche 400 g", "CONSOMMABLES", 20, 100, 63, 25, "D-01-1", 3900, "pcs"],
+  ["BLN-M12-60", "Boulon M12 x 60 classe 8.8", "CONSOMMABLES", 100, 800, 412, 150, "D-02-2", 280, "pcs"],
 ];
 
 const CATEGORIES: [string, string][] = [

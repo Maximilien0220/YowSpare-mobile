@@ -1,5 +1,6 @@
 import { Tabs, useRouter } from "expo-router";
 import { Pressable, StyleSheet } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useProfile } from "@/features/session/useProfile";
 import { useText, type TextKey } from "@/i18n";
 import { fonts, useTheme } from "@/theme";
@@ -16,6 +17,7 @@ const TABS: { name: string; title: TextKey; icon: IconName }[] = [
 export default function TabsLayout() {
   const { t } = useText();
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   return (
     <Tabs
       screenOptions={{
@@ -28,8 +30,8 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: colors.page },
         tabBarActiveTintColor: colors.text,
         tabBarInactiveTintColor: colors.muted,
-        tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 12 },
-        tabBarStyle: { backgroundColor: colors.page, borderTopColor: colors.line },
+        tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 16 },
+        tabBarStyle: { backgroundColor: colors.page, borderTopColor: colors.line, height: 62 + insets.bottom, paddingTop: 5, paddingBottom: insets.bottom + 6 },
       }}
     >
       {TABS.map((tab) => (

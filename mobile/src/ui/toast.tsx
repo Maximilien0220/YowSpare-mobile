@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { create } from "zustand";
-import { createStyles, type Colors } from "@/theme";
+import { createStyles, fonts, type Colors } from "@/theme";
 import { Text } from "./kit";
 
 const useToast = create<{ text: string | null; id: number }>()(() => ({ text: null, id: 0 }));
@@ -20,7 +20,7 @@ export const Toast = () => {
   }, [text, id]);
   if (!text) return null;
   return (
-    <View pointerEvents="none" accessibilityLiveRegion="polite" style={[styles.toast, { bottom: insets.bottom + 92 }]}>
+    <View pointerEvents="none" accessibilityLiveRegion="polite" style={[styles.toast, { top: insets.top + 64 }]}>
       <Text style={styles.text}>{text}</Text>
     </View>
   );
@@ -28,7 +28,7 @@ export const Toast = () => {
 
 const useStyles = createStyles((c: Colors) =>
   StyleSheet.create({
-    toast: { position: "absolute", left: 16, right: 16, padding: 16, borderRadius: 4, backgroundColor: c.primary, elevation: 6 },
-    text: { color: c.onPrimary },
+    toast: { position: "absolute", left: 16, right: 16, padding: 16, borderRadius: 4, backgroundColor: c.ok, elevation: 6 },
+    text: { color: c.onOk, fontFamily: fonts.medium },
   }),
 );
