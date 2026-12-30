@@ -39,6 +39,8 @@ Le workflow « Application mobile » le construit à chaque envoi sur la branche
 télécharge depuis la page de l'exécution. L'identifiant du client public se règle par la variable de
 dépôt `KERNEL_CLIENT_ID`.
 
+Sans GitHub Actions, avec Docker : `mobile/scripts/compiler-apk.sh`.
+
 ## Organisation
 
 | Dossier | Contenu |
