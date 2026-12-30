@@ -258,7 +258,8 @@ export async function switchContext(target: { tenantId?: string; organizationId:
 }
 
 export async function openDemo() {
-  const { demoTransport, demoProfile } = await import("@/features/demo/server");
+  const { demoTransport, demoProfile, resetDemo } = await import("@/features/demo/server");
+  resetDemo();
   setTransport(demoTransport);
   tokens = null;
   useSession.setState({ status: "signedIn", demo: true, expired: false, profile: demoProfile });

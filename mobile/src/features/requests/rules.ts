@@ -28,9 +28,12 @@ export const remainingToIssue = (request: MaterialRequest) =>
     }))
     .filter((item) => item.quantity > 0);
 
+/** La fin d'un UUID est toujours aléatoire, alors que son début peut être commun à des éléments créés ensemble. */
+const shortId = (id: string) => id.replace(/-/g, "").slice(-12);
+
 /** Change avec la quantité déjà remise : une remise ultérieure de la même demande est bien un nouveau mouvement. */
 export const issueReference = (request: MaterialRequest, item: { productId: string; alreadyIssued: number }) =>
-  `YSR-${request.id.slice(0, 8)}-${item.productId.slice(0, 8)}-${item.alreadyIssued}`.toUpperCase();
+  `YSR-${shortId(request.id)}-${shortId(item.productId)}-${item.alreadyIssued}`.toUpperCase();
 
 const ORDER = ["PENDING", "APPROVED", "ISSUED", "PARTIALLY_ISSUED", "RETURNED", "CLOSED", "REJECTED"];
 

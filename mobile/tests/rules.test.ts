@@ -51,7 +51,14 @@ test("remise : seul le reste à remettre sort du stock", () => {
   const [item] = remainingToIssue(request);
   assert.equal(remainingToIssue(request).length, 1);
   assert.equal(item!.quantity, 3);
-  assert.equal(issueReference(request, item!), "YSR-ABCDEFGH-P1-2");
+  assert.equal(issueReference(request, item!), "YSR-ABCDEFGH1-P1-2");
+});
+
+test("remise : deux pièces créées ensemble gardent des références distinctes", () => {
+  const request = { id: "0198c0de-0000-7000-8000-00000000000a" };
+  const first = issueReference(request, { productId: "0198c0de-1111-7000-8000-000000000101", alreadyIssued: 0 });
+  const second = issueReference(request, { productId: "0198c0de-1111-7000-8000-000000000105", alreadyIssued: 0 });
+  assert.notEqual(first, second);
 });
 
 test("demande d'autorisation conforme au contrat", () => {

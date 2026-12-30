@@ -122,7 +122,7 @@ const readConfirmed = async () => JSON.parse((await AsyncStorage.getItem(CONFIRM
  */
 export async function submitMovement(draft: MovementDraft, fixedReference?: string): Promise<OutboxEntry | undefined> {
   const reference = fixedReference ?? newReference();
-  if (fixedReference && (await readConfirmed()).includes(fixedReference)) return undefined;
+  if (fixedReference && loadedScope && (await readConfirmed()).includes(fixedReference)) return undefined;
 
   const { entries } = useOutbox.getState();
   const known = entries.find((entry) => entry.reference === reference);
@@ -135,7 +135,7 @@ export async function submitMovement(draft: MovementDraft, fixedReference?: stri
   }
   await flushOutbox();
   const left = useOutbox.getState().entries.find((entry) => entry.reference === reference);
-  if (fixedReference && !left) {
+  if (fixedReference && loadedScope && !left) {
     await AsyncStorage.setItem(CONFIRMED_KEY, JSON.stringify([fixedReference, ...(await readConfirmed())].slice(0, CONFIRMED_LIMIT)));
   }
   return left;
