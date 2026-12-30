@@ -16,11 +16,16 @@ permissions:
 
 defaults:
   run:
+    shell: bash
     working-directory: mobile
 
 jobs:
   apk:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-22.04, macos-latest, windows-latest]
     timeout-minutes: 45
     env:
       # Identifiant du client public, qui n'est pas un secret.
@@ -48,6 +53,6 @@ jobs:
       - run: cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/YowSpare.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: YowSpare-apk
+          name: YowSpare-apk-${{ matrix.os }}
           path: ${{ runner.temp }}/YowSpare.apk
           retention-days: 30
