@@ -45,11 +45,12 @@ jobs:
       - name: Construire l'APK
         working-directory: mobile/android
         run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=armeabi-v7a,arm64-v8a
-      - name: Vérifier la présence du module de connexion
-        run: unzip -p android/app/build/outputs/apk/release/app-release.apk 'classes*.dex' | grep -ac 'com/yowyob/spare/loopback'
       - run: cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/YowSpare.apk"
       - uses: actions/upload-artifact@v4
         with:
           name: YowSpare-apk
           path: ${{ runner.temp }}/YowSpare.apk
           retention-days: 30
+      # L'optimiseur renomme les classes : on cherche un texte propre au module.
+      - name: Vérifier la présence du module de connexion
+        run: unzip -p "$RUNNER_TEMP/YowSpare.apk" 'classes*.dex' | grep -ac 'ERR_LOOPBACK_PORT'
