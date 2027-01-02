@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import Constants from "expo-constants";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 import { useOutbox } from "@/features/movements/store";
@@ -14,6 +15,7 @@ import { StatusStrip } from "@/ui/status";
 
 export default function AccountScreen() {
   const { t } = useText();
+  const router = useRouter();
   const profile = useSessionProfile();
   const demo = useSession((state) => state.demo);
   const { lang, theme } = usePreferences();
@@ -99,6 +101,7 @@ export default function AccountScreen() {
       </Section>
 
       <Section>
+        <Row title={t("profile.title")} leading={<Icon name="card-account-details-outline" />} onPress={() => router.push("/profil")} />
         {demo ? null : <Row title={t("account.security")} leading={<Icon name="shield-account-outline" />} trailing={<Icon name="open-in-new" size={20} />} onPress={() => void openAccountSecurity()} />}
         <View style={styles.leave}>
           <Button kind="outline" label={t(demo ? "account.leaveDemo" : "account.signOut")} onPress={leave} />

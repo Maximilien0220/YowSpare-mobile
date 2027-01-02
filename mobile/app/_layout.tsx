@@ -10,13 +10,24 @@ import { onlineManager } from "@tanstack/react-query";
 import { flushOutbox, loadOutbox, onMovementConfirmed } from "@/features/movements/store";
 import { restoreSession, useSession } from "@/features/session/store";
 import { loadCounts } from "@/features/inventory/store";
-import { useText } from "@/i18n";
+import { loadLocalData } from "@/features/local/store";
+import { useText, type TextKey } from "@/i18n";
 import { CACHE_MAX_AGE, persister, queryClient, refreshStock, setAppActive } from "@/query";
 import { fonts, useTheme } from "@/theme";
 import { loadPreferences } from "@/theme/preferences";
 import { Toast } from "@/ui/toast";
 
 void SplashScreen.preventAutoHideAsync();
+
+const TITLED: [string, TextKey][] = [
+  ["menu", "menu.title"], ["approbations", "approval.title"], ["tracabilite", "trace.title"], ["rapports", "report.title"], ["planification", "plan.title"],
+  ["article", "article.new"], ["categories", "category.title"], ["categorie", "category.new"], ["emplacement", "place.title"], ["entrepot", "warehouse.title"], ["photo", "photo.title"],
+  ["fournisseurs", "order.suppliers"], ["fournisseur", "supplier.new"], ["nouvelle-commande", "order.new"],
+  ["devis", "quote.title"], ["devis-nouveau", "quote.one"], ["devis-detail", "quote.one"],
+  ["ordres", "work.title"], ["ordre-nouveau", "work.new"], ["ordre", "work.one"], ["anomalies", "incident.title"], ["anomalie", "incident.new"],
+  ["organisation", "organization.title"], ["agences", "agency.title"], ["agence", "agency.new"], ["services", "department.title"], ["service", "department.new"],
+  ["employes", "employee.title"], ["employe", "employee.new"], ["roles", "role.title"], ["role", "role.new"], ["reglages", "settings.title"], ["profil", "profile.title"],
+];
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
@@ -61,7 +72,7 @@ function Navigation() {
 
   // Chaque personne, dans chaque organisation, a sa propre file d'envoi.
   useEffect(() => {
-    if (signedIn) void Promise.all([loadOutbox().then(flushOutbox), loadCounts()]);
+    if (signedIn) void Promise.all([loadOutbox().then(flushOutbox), loadCounts(), loadLocalData()]);
     else queryClient.clear();
   }, [signedIn, owner]);
 
@@ -102,11 +113,13 @@ function Navigation() {
           <Stack.Screen name="retour" options={{ title: t("return.title") }} />
           <Stack.Screen name="inventaire" options={{ title: t("count.title") }} />
           <Stack.Screen name="comptage" options={{ title: t("count.part") }} />
+          {TITLED.map(([name, title]) => (
+            <Stack.Screen key={name} name={name} options={{ title: t(title) }} />
+          ))}
           <Stack.Screen name="demande/[id]" options={{ title: "" }} />
           <Stack.Screen name="demande/nouvelle" options={{ title: t("request.new") }} />
           <Stack.Screen name="commande/[id]" options={{ title: "" }} />
           <Stack.Screen name="reception" options={{ title: t("order.receive") }} />
-          <Stack.Screen name="fournisseurs" options={{ title: t("order.suppliers") }} />
           <Stack.Screen name="envois" options={{ title: t("outbox.title") }} />
           <Stack.Screen name="compte" options={{ title: t("account.title") }} />
         </Stack.Protected>

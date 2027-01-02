@@ -1,9 +1,10 @@
 import { KernelApiError, NO_RESPONSE } from "@/kernel/kernelClient";
 import { usePreferences } from "@/theme/preferences";
 import { en } from "./en";
-import { fr, type TextKey } from "./fr";
+import { fr, type TextKey as FieldKey } from "./fr";
+import { gestionEn, gestionFr, type GestionKey } from "./gestion";
 
-export type { TextKey };
+export type TextKey = FieldKey | GestionKey;
 type Values = Record<string, string | number>;
 export type Translate = (key: TextKey, values?: Values) => string;
 
@@ -12,7 +13,7 @@ const translator =
   (key, values = {}) =>
     texts[key].replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? ""));
 
-const translators = { fr: translator(fr), en: translator(en) };
+const translators = { fr: translator({ ...fr, ...gestionFr }), en: translator({ ...en, ...gestionEn }) };
 
 export const useText = () => {
   const lang = usePreferences((state) => state.lang);

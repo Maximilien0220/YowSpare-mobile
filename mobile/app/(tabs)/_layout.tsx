@@ -1,5 +1,5 @@
 import { Tabs, useRouter } from "expo-router";
-import { Pressable, StyleSheet } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useProfile } from "@/features/session/useProfile";
 import { useText, type TextKey } from "@/i18n";
@@ -26,7 +26,7 @@ export default function TabsLayout() {
         headerTitleStyle: { fontFamily: fonts.medium, fontSize: 19 },
         headerTitleAlign: "left",
         headerShadowVisible: false,
-        headerRight: () => <AccountButton />,
+        headerRight: () => <HeaderButtons />,
         sceneStyle: { backgroundColor: colors.page },
         tabBarActiveTintColor: colors.text,
         tabBarInactiveTintColor: colors.muted,
@@ -42,6 +42,20 @@ export default function TabsLayout() {
         />
       ))}
     </Tabs>
+  );
+}
+
+function HeaderButtons() {
+  const router = useRouter();
+  const { t } = useText();
+  const { colors } = useTheme();
+  return (
+    <View style={styles.buttons}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t("menu.title")} hitSlop={8} onPress={() => router.push("/menu")} style={styles.menu}>
+        <Icon name="view-grid-outline" size={25} color={colors.onBar} />
+      </Pressable>
+      <AccountButton />
+    </View>
   );
 }
 
@@ -64,4 +78,7 @@ function AccountButton() {
   );
 }
 
-const styles = StyleSheet.create({ account: { paddingHorizontal: 16, minHeight: 44, justifyContent: "center" } });
+const styles = StyleSheet.create({
+  buttons: { flexDirection: "row" },
+  menu: { paddingHorizontal: 10, minHeight: 44, justifyContent: "center" },
+  account: { paddingHorizontal: 16, minHeight: 44, justifyContent: "center" } });

@@ -18,7 +18,15 @@ Les règles à respecter sont dans [docs/conditions-application-mobile.md](docs/
 - Inventaire physique : comptage dans l'ordre des rayons, écart corrigé par un mouvement de stock.
 - Demandes de matériel : création, approbation, refus, remise et retour des pièces.
 - Achats : approbation ou refus des commandes, réception partielle ou complète, entrée en stock, fournisseurs.
+- Catalogue : création, modification et retrait des pièces, photo, catégories, emplacements, plan de l'entrepôt.
+- Suivi : approbations, traçabilité, rapports, planification du réapprovisionnement.
+- Organisation : fiche, agences, services, employés, rôles et réglages.
+- Devis, ordres de travail et anomalies, gardés sur le téléphone : le noyau n'a pas de place pour eux, et le
+  site les garde lui aussi dans le navigateur.
 - Compte : agence, organisation, langue (français, anglais), affichage clair ou sombre.
+
+Restent sur le site ou sur KSM : la création d'un compte, le paiement de l'abonnement, le logo de
+l'organisation et la vue 3D de l'entrepôt.
 
 ## Démarrer
 

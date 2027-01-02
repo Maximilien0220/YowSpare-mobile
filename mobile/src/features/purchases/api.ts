@@ -1,4 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
+import { randomUUID } from "expo-crypto";
+import { codeFrom } from "@/features/catalog/rules";
 import { kernelFetch, query } from "@/kernel/kernelClient";
 import { useProfile } from "@/features/session/useProfile";
 import { nextOrderStatus, orderedQuantity, type PurchaseOrder, type Receipt } from "./rules";
@@ -35,6 +37,7 @@ export type Supplier = {
   phoneNumber?: string;
   enabled?: boolean;
   active?: boolean;
+  segment?: string;
 };
 
 export const useSuppliers = () => {
@@ -45,6 +48,44 @@ export const useSuppliers = () => {
       (await kernelFetch<Supplier[] | null>(`/api/suppliers${query({ organizationId: organization.id })}`)) ?? [],
   });
 };
+
+export type SupplierInput = { name: string; enabled: boolean; notes?: string };
+
+const supplierBody = ({ name, enabled, notes }: SupplierInput, code: string) => ({
+  code, name, longName: name, enabled, prospect: false, type: "COMPANY", segment: notes,
+});
+
+export const createSupplier = (organizationId: string, input: SupplierInput) =>
+  kernelFetch<Supplier>("/api/suppliers", {
+    method: "POST",
+    body: {
+      ...supplierBody(input, `${codeFrom(input.name, 24) || "FOURNISSEUR"}-${randomUUID().slice(0, 8)}`),
+      organizationId,
+      partyType: "ORGANIZATION",
+      partyId: randomUUID(),
+    },
+  });
+
+export const updateSupplier = (supplier: Supplier, input: SupplierInput) =>
+  kernelFetch<Supplier>(`/api/suppliers/${enc(supplier.id)}`, {
+    method: "PATCH",
+    body: { ...supplierBody(input, supplier.code ?? `${codeFrom(input.name, 24)}-${supplier.id.slice(0, 8)}`), roles: ["SUPPLIER"] },
+  });
+
+export const deleteSupplier = (id: string) => kernelFetch(`/api/suppliers/${enc(id)}`, { method: "DELETE" });
+
+export const supplierName = (supplier: Supplier) => supplier.displayName || supplier.name || supplier.longName || supplier.code || "";
+
+export type NewOrder = {
+  supplierId?: string;
+  supplierName: string;
+  supplierAddress?: string;
+  agencyId?: string;
+  expectedAt?: string;
+  notes?: string;
+  lines: { productId: string; productName?: string; sku?: string; qty: number; unitPrice?: number }[];
+};
+export const createOrder = (body: NewOrder) => kernelFetch<PurchaseOrder>("/api/spare/purchase-orders", { method: "POST", body, timeoutMs: 30_000 });
 
 export type ReceiveResult = { receipt: Receipt; posted: boolean };
 

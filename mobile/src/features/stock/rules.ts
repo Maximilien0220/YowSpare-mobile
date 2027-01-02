@@ -4,6 +4,7 @@ export type Product = {
   name?: string;
   description?: string;
   barcode?: string;
+  categoryId?: string;
   categoryName?: string;
   unit?: string;
   currency?: string;

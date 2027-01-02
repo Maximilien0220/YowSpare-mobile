@@ -121,11 +121,170 @@ const createState = () => {
   };
 };
 
-let state = createState();
 let counter = 0;
 
+/** Données de gestion, modifiables le temps de la visite. */
+const createOffice = () => ({
+  products: ROWS.map(([globalCode, name, categoryCode, minStockLevel, maxStockLevel, , , , cost, uomCode], index) => ({
+    productId: productId(index), globalCode, name, categoryCode, minStockLevel, maxStockLevel, cost, uomCode, currency: "XAF", lifecycleStatus: "ACTIVE",
+  })) as Json[],
+  bins: ROWS.map((row, index) => ({ productId: productId(index), binCode: row[7] })) as Json[],
+  categories: CATEGORIES.map(([code, name]) => ({ id: code, code, name })) as Json[],
+  hidden: [] as string[],
+  racks: { A: "Transmission", C: "Électricité" } as Json,
+  suppliers: [
+    { id: "s-1", displayName: "Fournitures du Wouri", code: "WOURI", active: true },
+    { id: "s-2", displayName: "Roulements de la Sanaga", code: "SANAGA", active: true },
+    { id: "s-3", displayName: "Électro Littoral", code: "LITTORAL", active: true },
+  ] as Json[],
+  agencies: [
+    { id: DOUALA, code: "DLA", name: "Magasin de Douala", city: "Douala", isHeadquarter: true, active: true },
+    { id: EDEA, code: "EDE", name: "Dépôt d'Édéa", city: "Édéa", isHeadquarter: false, active: true },
+  ] as Json[],
+  departments: [
+    { id: "dep-1", agencyId: DOUALA, code: "MECA", name: "Maintenance mécanique", active: true },
+    { id: "dep-2", agencyId: DOUALA, code: "PROD", name: "Production", active: true },
+    { id: "dep-3", agencyId: DOUALA, code: "ELEC", name: "Électricité", active: true },
+  ] as Json[],
+  members: { "dep-1": ["u-2"] } as Record<string, string[]>,
+  roles: [
+    { id: "r-1", code: "INVENTORY_MANAGER", name: "Gestionnaire de stock", permissions: ["inventory:read", "inventory:write", "products:read"] },
+    { id: "r-2", code: "TECHNICIEN", name: "Technicien", permissions: ["inventory:read", "resources:read"] },
+  ] as Json[],
+  employees: [
+    { id: "e-1", userId: "demo", firstName: "Visiteur", lastName: "", email: "visiteur@exemple.cm", roleId: "r-1", agencyId: DOUALA, status: "ACTIVE", joinedAt: daysAgo(200) },
+    { id: "e-2", userId: "u-2", firstName: "Awa", lastName: "Ndongo", email: "awa@exemple.cm", roleId: "r-2", agencyId: DOUALA, status: "ACTIVE", joinedAt: daysAgo(90) },
+  ] as Json[],
+  organization: { id: ORG, code: "ATELIER", shortName: "Atelier d'exemple", longName: "Atelier d'exemple SARL", service: "INDUSTRY", email: "contact@exemple.cm" } as Json,
+  settings: { defaultCurrency: "XAF", lowStockAlert: true, grantableDiscountRate: 5, prefixOfVatInvoiceNumber: "FAC", lengthOfVatInvoiceNumber: 8, paperFormat: "A4" } as Json,
+  actor: null as Json | null,
+  workflow: [{ id: "w-1", type: "STOCK_ADJUSTMENT", status: "PENDING", payloadJson: JSON.stringify({ reason: "Correction après inventaire du rayonnage B" }), createdAt: daysAgo(1) }] as Json[],
+});
+
+const PERMISSIONS: [string, string][] = [
+  ["inventory:read", "Voir le stock"], ["inventory:write", "Modifier le stock"], ["products:read", "Voir le catalogue"], ["products:write", "Modifier le catalogue"],
+  ["procurement:read", "Voir les achats"], ["procurement:write", "Gérer les achats"], ["resources:read", "Voir les demandes"], ["resources:write", "Traiter les demandes"],
+  ["third-parties:read", "Voir les fournisseurs"], ["third-parties:write", "Gérer les fournisseurs"],
+];
+
+let office = createOffice();
+
+/** Création, modification et suppression dans une liste, quand l'adresse désigne cette liste. */
+const edit = (rows: Json[], base: string, method: string, path: string, body: Json, prepare: (row: Json) => Json = (row) => row) => {
+  if (path === base && method === "GET") return ok(rows);
+  if (path === base) {
+    counter += 1;
+    const row = prepare({ id: `demo-${counter}`, ...body });
+    rows.push(row);
+    return ok(row);
+  }
+  const id = path.startsWith(`${base}/`) ? path.slice(base.length + 1) : "";
+  const index = rows.findIndex((row) => row.id === id);
+  if (!id || id.includes("/") || index < 0) return null;
+  if (method === "DELETE") return ok(rows.splice(index, 1)[0]);
+  rows[index] = prepare({ ...rows[index], ...body });
+  return ok(rows[index]);
+};
+
+const answerOffice = (method: string, path: string, body: Json) => {
+  const organization = `/api/organizations/${ORG}`;
+  const named = (row: Json) => ({ ...row, displayName: row.name ?? row.displayName });
+  let match: RegExpMatchArray | null;
+
+  if (path === "/api/product-core/sellable-products" && method === "GET") return ok(office.products);
+  if (path === "/api/product-core/sellable-products") {
+    counter += 1;
+    const product = { ...body, productId: `demo-piece-${counter}`, lifecycleStatus: "ACTIVE" };
+    office.products.push(product);
+    return ok(product);
+  }
+  if ((match = path.match(/product-core\/products\/([^/]+)(\/suspend|\/media)?$/))) {
+    const product = office.products.find((row) => row.productId === match![1]);
+    if (!product) return refuse(404, "Pièce introuvable.");
+    if (match[2] === "/media") return method === "GET" ? ok([]) : refuse(404, "La photo n'est pas gardée dans le jeu d'exemple.");
+    Object.assign(product, match[2] === "/suspend" ? { lifecycleStatus: "SUSPENDED" } : body);
+    return ok(product);
+  }
+  if ((match = path.match(/spare\/items\/([^/]+)\/settings$/))) {
+    const product = office.products.find((row) => row.productId === match![1]);
+    if (method !== "GET" && product) {
+      const category = office.categories.find((row) => row.id === body.categoryId);
+      Object.assign(product, { minStockLevel: body.minStockLevel, maxStockLevel: body.maxStockLevel, cost: body.standardCost, categoryCode: category?.code });
+    }
+    return ok({});
+  }
+  if (path === "/api/spare/categories/hidden") return ok(office.hidden.map((categoryId) => ({ categoryId })));
+  if ((match = path.match(/spare\/categories\/([^/]+)\/hidden$/))) {
+    office.hidden.push(match[1]!);
+    return ok({});
+  }
+  if ((match = path.match(/warehouses\/([^/]+)\/(product-locations|layout)(?:\/([^/]+))?$/))) {
+    if (match[2] === "layout") {
+      if (method !== "GET") office.racks = (body.layout as Json).rackCategories as Json;
+      return ok({ layout: { rackCategories: office.racks } });
+    }
+    if (method !== "GET") office.bins = [...office.bins.filter((row) => row.productId !== match![3]), { productId: match[3], binCode: body.binCode }];
+    return ok(match[1] === DOUALA ? office.bins : []);
+  }
+  if ((match = path.match(/departments\/([^/]+)\/members(?:\/([^/]+))?$/))) {
+    const id = match[1]!;
+    const members = office.members[id] ?? [];
+    if (method === "POST") office.members[id] = [...members, String(body.userId)];
+    if (method === "DELETE") office.members[id] = members.filter((userId) => userId !== match![2]);
+    return ok((office.members[id] ?? []).map((userId) => ({ userId })));
+  }
+  if (path === "/api/employees/roles") return ok(office.roles);
+  if (path === "/api/employees/invite") {
+    counter += 1;
+    const { password: _, ...kept } = body;
+    const employee = { ...kept, id: `demo-${counter}`, userId: `demo-u-${counter}`, status: "PENDING" };
+    office.employees.push(employee);
+    return ok(employee);
+  }
+  if (path === "/api/administration/permissions") return ok(PERMISSIONS.map(([code, name]) => ({ code, name, assignable: true })));
+  if ((match = path.match(/administration\/roles\/([^/]+)\/permissions$/))) {
+    const role = office.roles.find((row) => row.id === match![1]);
+    if (role) role.permissions = body.permissions;
+    return ok(role);
+  }
+  if (path === organization) {
+    if (method !== "GET") office.organization = { ...office.organization, ...body };
+    return ok(office.organization);
+  }
+  if (path === "/api/settings/global") {
+    if (method !== "GET") office.settings = { ...office.settings, ...body };
+    return ok(office.settings);
+  }
+  if (path === "/api/actors/me" || path === "/api/actors/onboarding") {
+    if (method !== "GET") office.actor = body;
+    return ok(office.actor);
+  }
+  if ((match = path.match(/workflow\/requests\/([^/]+)\/(approve|reject)$/))) {
+    office.workflow = office.workflow.filter((row) => row.id !== match![1]);
+    return ok({});
+  }
+  if (path === "/api/spare/workflow/requests") return ok(office.workflow);
+  if (path === "/api/spare/purchase-orders" && method === "POST") {
+    counter += 1;
+    const lines = (body.lines as Json[]).map((line, index) => ({ ...line, id: `l-demo-${counter}-${index}` }));
+    const order = { ...body, lines, id: `po-demo-${counter}`, poNumber: `BC-2027-${String(counter).padStart(3, "0")}`, status: "DRAFT", createdAt: new Date().toISOString() };
+    state.orders.unshift(order);
+    return ok(order);
+  }
+  return (
+    edit(office.categories, "/api/product-core/classification/categories", method, path, body) ??
+    edit(office.suppliers, "/api/suppliers", method, path, body, named) ??
+    edit(office.agencies, `${organization}/agencies`, method, path, body) ??
+    edit(office.departments, "/api/spare/departments", method, path, body) ??
+    edit(office.employees, "/api/employees", method, path, body) ??
+    edit(office.roles, "/api/administration/roles", method, path, body)
+  );
+};
+
+let state = createState();
 export const resetDemo = () => {
   state = createState();
+  office = createOffice();
 };
 
 const ok = (data: unknown) => ({ status: 200, payload: { success: true, data } });
@@ -136,20 +295,11 @@ const answer = (method: string, path: string, search: URLSearchParams, body: Jso
   const product = search.get("productId") ?? "";
   let match: RegExpMatchArray | null;
 
-  if (path === "/api/product-core/sellable-products") {
-    return ok(
-      ROWS.map(([globalCode, name, categoryCode, minStockLevel, maxStockLevel, , , , cost, uomCode], index) => ({
-        productId: productId(index), globalCode, name, categoryCode, minStockLevel, maxStockLevel, cost, uomCode, currency: "XAF", lifecycleStatus: "ACTIVE",
-      })),
-    );
-  }
-  if (path === "/api/product-core/classification/categories") return ok(CATEGORIES.map(([code, name]) => ({ id: code, code, name })));
+  const managed = answerOffice(method, path, body);
+  if (managed) return managed;
   if ((match = path.match(/agencies\/([^/]+)\/generalized-inventory$/))) {
     const id = match[1]!;
     return ok({ productPositions: ROWS.map((_, index) => ({ productId: productId(index), onHandQuantity: state.stock.get(`${id}:${productId(index)}`) ?? 0 })) });
-  }
-  if ((match = path.match(/warehouses\/([^/]+)\/product-locations$/))) {
-    return ok(match[1] === DOUALA ? ROWS.map((row, index) => ({ productId: productId(index), locationLabel: row[7] })) : []);
   }
   if (path === "/api/inventory/movements/balance") {
     const onHandQuantity = state.stock.get(`${agency}:${product}`) ?? 0;
@@ -175,7 +325,6 @@ const answer = (method: string, path: string, search: URLSearchParams, body: Jso
     state.stock.set(key, next);
     return ok(movement);
   }
-  if (path === "/api/spare/departments") return ok([{ id: "dep-1", name: "Maintenance mécanique" }, { id: "dep-2", name: "Production" }, { id: "dep-3", name: "Électricité" }]);
   if (path === "/api/spare/material-requests" && method === "GET") return ok(state.requests.filter((request) => !agency || request.agencyId === agency));
   if (path === "/api/spare/material-requests") {
     counter += 1;
@@ -229,20 +378,13 @@ const answer = (method: string, path: string, search: URLSearchParams, body: Jso
     receipt.stockPosted = true;
     return ok(receipt);
   }
-  if (path === "/api/suppliers") {
-    return ok([
-      { id: "s-1", displayName: "Fournitures du Wouri", code: "WOURI", active: true },
-      { id: "s-2", displayName: "Roulements de la Sanaga", code: "SANAGA", active: true },
-      { id: "s-3", displayName: "Électro Littoral", code: "LITTORAL", active: true },
-    ]);
-  }
   return refuse(404, "Indisponible dans le jeu d'exemple.");
 };
 
 export const demoTransport: Transport = async (url, init) => {
   const [address = "", search = ""] = url.split("?");
   const path = address.replace(KERNEL_URL, "");
-  const body = init.body ? (JSON.parse(init.body) as Json) : {};
+  const body = typeof init.body === "string" ? (JSON.parse(init.body) as Json) : {};
   // Copie : les écrans ne doivent pas partager d'objets avec l'état du jeu d'exemple.
   return JSON.parse(JSON.stringify(answer(init.method, path, new URLSearchParams(search), body))) as { status: number; payload: unknown };
 };

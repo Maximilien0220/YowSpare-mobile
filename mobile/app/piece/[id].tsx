@@ -2,6 +2,7 @@ import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { Image, StyleSheet, View } from "react-native";
 import { useOutbox } from "@/features/movements/store";
 import { pendingDelta, type MovementType } from "@/features/movements/outbox";
+import { usePhoto } from "@/features/catalog/api";
 import { can } from "@/features/session/rules";
 import { useProfile } from "@/features/session/useProfile";
 import { useBalance, useMovements } from "@/features/stock/api";
@@ -28,6 +29,7 @@ export default function PartScreen() {
   const entries = useOutbox((state) => state.entries);
 
   const line = lines.find((candidate) => candidate.product.id === id);
+  const photo = usePhoto(line?.product);
   if (!line) {
     return (
       <Page>
@@ -37,6 +39,7 @@ export default function PartScreen() {
   }
 
   const { product, bin } = line;
+  const image = photo.data ?? product.imageUrl;
   const quantity = balance.data?.onHandQuantity ?? line.quantity;
   const state = stockState(quantity, product.minStockLevel);
   const delta = pendingDelta(entries, id, agencyId);
@@ -63,7 +66,7 @@ export default function PartScreen() {
     >
       <Stack.Screen options={{ title: product.sku ?? "" }} />
       <StatusStrip />
-      {product.imageUrl ? <Image source={imageSource(product.imageUrl)} style={styles.image} resizeMode="contain" accessibilityLabel={product.name} /> : null}
+      {image ? <Image source={imageSource(image)} style={styles.image} resizeMode="contain" accessibilityLabel={product.name} /> : null}
       <View style={styles.head}>
         <Text style={styles.name} accessibilityRole="header">
           {product.name}
@@ -102,6 +105,14 @@ export default function PartScreen() {
         <Section title={t("part.more")}>
           <Row title={t("return.title")} leading={<Icon name="keyboard-return" />} onPress={() => router.push({ pathname: "/retour", params: { piece: id } })} />
           <Row title={t("count.part")} leading={<Icon name="clipboard-check-outline" />} onPress={() => router.push({ pathname: "/comptage", params: { piece: id } })} />
+          <Row title={t("place.title")} leading={<Icon name="map-marker-outline" />} onPress={() => router.push({ pathname: "/emplacement", params: { piece: id } })} />
+        </Section>
+      ) : null}
+
+      {can(permissions, "products:write") ? (
+        <Section>
+          <Row title={t("article.edit")} leading={<Icon name="pencil-outline" />} onPress={() => router.push({ pathname: "/article", params: { piece: id } })} />
+          <Row title={t("photo.title")} leading={<Icon name="camera-outline" />} onPress={() => router.push({ pathname: "/photo", params: { piece: id } })} />
         </Section>
       ) : null}
 

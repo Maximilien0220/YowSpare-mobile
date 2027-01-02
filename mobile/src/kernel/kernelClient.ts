@@ -12,6 +12,8 @@ export type KernelRequest = {
   body?: unknown;
   /** Corps encodé en formulaire, attendu par /oauth2/token. */
   form?: Record<string, string>;
+  /** Fichier à envoyer en plusieurs parties. */
+  parts?: FormData;
   timeoutMs?: number;
   /** Remplace le contexte de session, par exemple pendant la connexion. */
   context?: KernelContext;
@@ -21,7 +23,7 @@ type Envelope<T> = { data?: T; message?: string; errorCode?: string; error?: str
 
 export type Transport = (
   url: string,
-  init: { method: string; headers: Record<string, string>; body?: string; signal: AbortSignal },
+  init: { method: string; headers: Record<string, string>; body?: string | FormData; signal: AbortSignal },
 ) => Promise<{ status: number; payload: unknown; retryAfter?: string | null }>;
 
 type SessionBridge = {
@@ -55,16 +57,37 @@ export class KernelApiError extends Error {
   }
 }
 
-const networkTransport: Transport = async (url, init) => {
-  const response = await fetch(url, init);
-  const text = await response.text();
-  const retryAfter = response.headers.get("Retry-After");
-  if (!text) return { status: response.status, payload: null, retryAfter };
+const parsed = (status: number, text: string, retryAfter: string | null) => {
+  if (!text) return { status: status, payload: null, retryAfter };
   try {
-    return { status: response.status, payload: JSON.parse(text), retryAfter };
+    return { status: status, payload: JSON.parse(text), retryAfter };
   } catch {
-    return { status: response.status, payload: text, retryAfter };
+    return { status: status, payload: text, retryAfter };
   }
+};
+
+/** Le fetch d'Expo ne sait pas lire un fichier du téléphone dans un formulaire, contrairement à XMLHttpRequest. */
+const sendParts = (url: string, init: Parameters<Transport>[1]) =>
+  new Promise<{ status: number; text: string }>((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.open(init.method, url);
+    Object.entries(init.headers).forEach(([name, value]) => request.setRequestHeader(name, value));
+    request.onload = () => resolve({ status: request.status, text: request.responseText });
+    request.onerror = () => reject(new Error("network"));
+    init.signal.addEventListener("abort", () => {
+      request.abort();
+      reject(new Error("timeout"));
+    });
+    request.send(init.body as FormData);
+  });
+
+const networkTransport: Transport = async (url, init) => {
+  if (init.body && typeof init.body !== "string") {
+    const { status, text } = await sendParts(url, init);
+    return parsed(status, text, null);
+  }
+  const response = await fetch(url, init as RequestInit);
+  return parsed(response.status, await response.text(), response.headers.get("Retry-After"));
 };
 
 let transport: Transport = networkTransport;
@@ -113,8 +136,11 @@ const send = async (path: string, request: KernelRequest, context: KernelContext
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), request.timeoutMs ?? DEFAULT_TIMEOUT_MS);
   const headers: Record<string, string> = { Accept: "application/json", ...contextHeaders(context) };
-  let body: string | undefined;
-  if (request.form) {
+  let body: string | FormData | undefined;
+  if (request.parts) {
+    // Le séparateur des parties est ajouté par le téléphone avec le type de contenu.
+    body = request.parts;
+  } else if (request.form) {
     headers["Content-Type"] = "application/x-www-form-urlencoded";
     body = encodeForm(request.form);
   } else if (request.body !== undefined) {
@@ -155,6 +181,15 @@ export async function kernelFetch<T>(path: string, request: KernelRequest = {}):
     );
   }
   return unwrap<T>(response.payload);
+}
+
+/** Envoie un fichier du téléphone au noyau et renvoie son identifiant. */
+export async function uploadFile(uri: string, name: string, type: string) {
+  const parts = new FormData();
+  parts.append("file", { uri, name, type } as unknown as Blob);
+  const stored = await kernelFetch<{ id?: string } | null>("/api/files", { method: "POST", parts, timeoutMs: 60_000 });
+  if (!stored?.id) throw new KernelApiError(500, "");
+  return { id: stored.id };
 }
 
 export const query = (params: Record<string, string | number | undefined | null>) => {

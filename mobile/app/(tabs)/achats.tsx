@@ -2,6 +2,8 @@ import { useRouter } from "expo-router";
 import { FlatList, StyleSheet, View } from "react-native";
 import { useOrders } from "@/features/purchases/api";
 import { isReceivable, isToApprove, orderStatus, sortOrders } from "@/features/purchases/rules";
+import { can } from "@/features/session/rules";
+import { useProfile } from "@/features/session/useProfile";
 import { statusText, useText } from "@/i18n";
 import { createStyles, type Colors } from "@/theme";
 import { Icon, Message, QueryState, Row, Text } from "@/ui/kit";
@@ -12,6 +14,7 @@ export default function OrdersScreen() {
   const styles = useStyles();
   const router = useRouter();
   const orders = useOrders();
+  const canOrder = can(useProfile().permissions, "procurement:write");
   return (
     <View style={styles.page}>
       <StatusStrip />
@@ -20,7 +23,7 @@ export default function OrdersScreen() {
         keyExtractor={(order) => order.id}
         refreshing={orders.isRefetching}
         onRefresh={() => void orders.refetch()}
-        ListHeaderComponent={<Row title={t("order.suppliers")} leading={<Icon name="domain" />} onPress={() => router.push("/fournisseurs")} />}
+        ListHeaderComponent={<>{canOrder ? <Row title={t("order.new")} leading={<Icon name="plus" />} onPress={() => router.push("/nouvelle-commande")} /> : null}<Row title={t("order.suppliers")} leading={<Icon name="domain" />} onPress={() => router.push("/fournisseurs")} /></>}
         ListEmptyComponent={orders.data ? <Message text={t("order.empty")} /> : <QueryState query={orders} />}
         renderItem={({ item }) => (
           <Row

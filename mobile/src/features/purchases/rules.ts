@@ -18,6 +18,8 @@ export type PurchaseOrder = {
   expectedAt?: string;
   notes?: string;
   totalTtc?: number;
+  createdAt?: string;
+  updatedAt?: string;
   lines?: OrderLine[];
 };
 

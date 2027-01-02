@@ -62,6 +62,7 @@ export const loadProducts = async (organizationId: string): Promise<Product[]> =
         name: row.name,
         description: row.shortDescription,
         barcode: row.barcode,
+        categoryId: own?.categoryId ?? categories.find((category) => category.code && category.code === row.categoryCode)?.id,
         categoryName: (own?.categoryId && categoryById.get(own.categoryId)) || categoryByCode.get(row.categoryCode),
         unit: row.uomCode,
         currency: own?.currency ?? row.currency,

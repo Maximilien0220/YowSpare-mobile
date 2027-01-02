@@ -114,7 +114,7 @@ La déclaration et l'adresse de retour attendent la validation d'un administrate
 
 ## 8. Ce que l'application ne fait pas
 
-- **Encaisser.** Elle ne vend rien. Une session de caisse se crée côté serveur, avec la clé d'une
+- **Encaisser.** Elle ne vend rien, et l'abonnement se paie sur KSM. Une session de caisse se crée côté serveur, avec la clé d'une
   application. Un besoin de paiement passerait par un backend.
 - **Refaire les écrans de sécurité du compte.** « Sécurité du compte » ouvre
   <https://auth.yowyob.com/compte>.

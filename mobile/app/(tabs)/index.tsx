@@ -10,7 +10,7 @@ import { useProfile } from "@/features/session/useProfile";
 import { useStockLines } from "@/features/stock/useStockLines";
 import { errorText, useText } from "@/i18n";
 import { createStyles, type Colors } from "@/theme";
-import { Message, QueryState, Row, Section, Text } from "@/ui/kit";
+import { Icon, Message, QueryState, Row, Section, Text } from "@/ui/kit";
 import { StatusStrip } from "@/ui/status";
 import { StockRow } from "@/ui/stock";
 
@@ -89,6 +89,9 @@ export default function HomeScreen() {
           ))}
           {stock.levels.data && stock.lines.length > 0 && !short.length ? <Message text={t("home.allGood")} /> : null}
           {stock.products.data?.length === 0 ? <Message text={t("stock.empty")} /> : null}
+        </Section>
+        <Section>
+          <Row title={t("menu.title")} leading={<Icon name="view-grid-outline" />} onPress={() => router.push("/menu")} />
         </Section>
         <View style={styles.end} />
       </ScrollView>

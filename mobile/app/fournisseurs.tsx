@@ -1,33 +1,31 @@
-import { FlatList, Linking, View } from "react-native";
-import { useSuppliers } from "@/features/purchases/api";
+import { useRouter } from "expo-router";
+import { useLocalData } from "@/features/local/store";
+import { supplierName, useSuppliers } from "@/features/purchases/api";
+import { can } from "@/features/session/rules";
+import { useProfile } from "@/features/session/useProfile";
 import { useText } from "@/i18n";
-import { Icon, Message, QueryState, Row } from "@/ui/kit";
-import { StatusStrip } from "@/ui/status";
+import { Row } from "@/ui/kit";
+import { ListPage } from "@/ui/list";
 
 export default function SuppliersScreen() {
   const { t } = useText();
+  const router = useRouter();
   const suppliers = useSuppliers();
-  const nameOf = (supplier: { displayName?: string; name?: string; longName?: string; code?: string }) =>
-    supplier.displayName || supplier.name || supplier.longName || supplier.code || "";
+  const contacts = useLocalData((state) => state.contacts);
+  const allowed = can(useProfile().permissions, "third-parties:write");
   return (
-    <FlatList
-      data={[...(suppliers.data ?? [])].sort((a, b) => nameOf(a).localeCompare(nameOf(b)))}
-      keyExtractor={(supplier) => supplier.id}
-      refreshing={suppliers.isRefetching}
-      onRefresh={() => void suppliers.refetch()}
-      ListHeaderComponent={<StatusStrip />}
-      ListEmptyComponent={suppliers.data ? <Message text={t("supplier.empty")} /> : <QueryState query={suppliers} />}
-      renderItem={({ item }) => {
-        const contact = item.phoneNumber ? `tel:${item.phoneNumber}` : item.email ? `mailto:${item.email}` : null;
-        return (
-          <Row
-            title={nameOf(item)}
-            detail={[item.phoneNumber, item.email].filter(Boolean).join(", ") || item.code}
-            onPress={contact ? () => void Linking.openURL(contact) : undefined}
-            trailing={contact ? <Icon name={item.phoneNumber ? "phone-outline" : "email-outline"} /> : <View />}
-          />
-        );
-      }}
+    <ListPage
+      query={{ ...suppliers, data: suppliers.data && [...suppliers.data].sort((a, b) => supplierName(a).localeCompare(supplierName(b))) }}
+      empty={t("supplier.empty")}
+      search={supplierName}
+      add={allowed ? { label: t("supplier.new"), onPress: () => router.push("/fournisseur") } : undefined}
+      render={(supplier) => (
+        <Row
+          title={supplierName(supplier)}
+          detail={[contacts[supplier.id]?.phone ?? supplier.phoneNumber, contacts[supplier.id]?.email ?? supplier.email].filter(Boolean).join(", ") || supplier.code}
+          onPress={() => router.push({ pathname: "/fournisseur", params: { id: supplier.id } })}
+        />
+      )}
     />
   );
 }
