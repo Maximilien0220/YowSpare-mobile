@@ -1,7 +1,20 @@
 const trimSlash = (value: string) => value.replace(/\/+$/, "");
 
-/** Noyau Yowyob, appelé directement avec le jeton de la personne connectée. */
-export const KERNEL_URL = trimSlash(process.env.EXPO_PUBLIC_KERNEL_URL || "https://kernel-core.yowyob.com");
+/** Serveur de YowSpare, le même que celui du site. */
+export const SERVER_URL = trimSlash(process.env.EXPO_PUBLIC_SERVER_URL || "https://spare.yowyob.com");
+
+/**
+ * "serveur" : l'application passe par le serveur de YowSpare, qui ajoute lui-même sa clé.
+ * "sso" : elle passe par Yowyob One ID et appelle le noyau directement. Ce mode demande que le client
+ * public CLIENT_ID soit validé par un administrateur.
+ */
+export const LOGIN_MODE = process.env.EXPO_PUBLIC_LOGIN_MODE === "sso" ? "sso" : "serveur";
+
+/** Adresse qui répond aux chemins /api du noyau, directement ou à travers le serveur de YowSpare. */
+export const KERNEL_URL = trimSlash(
+  process.env.EXPO_PUBLIC_KERNEL_URL ||
+    (LOGIN_MODE === "sso" ? "https://kernel-core.yowyob.com" : `${SERVER_URL}/api/kernel`),
+);
 
 /** Portail Yowyob One ID : connexion, création de compte et sécurité du compte. */
 export const AUTH_URL = trimSlash(process.env.EXPO_PUBLIC_AUTH_URL || "https://auth.yowyob.com");

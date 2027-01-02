@@ -15,7 +15,7 @@ import { StatusStrip } from "@/ui/status";
 import { StockRow } from "@/ui/stock";
 
 export default function HomeScreen() {
-  const { t, format } = useText();
+  const { t, lang, format } = useText();
   const styles = useStyles();
   const router = useRouter();
   const { organization, agencies, agencyId } = useProfile();
@@ -31,13 +31,13 @@ export default function HomeScreen() {
   const out = short.filter((line) => line.state === "out").length;
   const withStatus = (status: string) => requests.data?.filter((request) => requestStatus(request) === status).length;
 
-  const tasks: { label: string; count: number | undefined; href: Href; urgent?: boolean }[] = [
-    { label: t("home.outbox"), count: waiting || undefined, href: "/envois", urgent: true },
-    { label: t("home.out"), count: stock.levels.data ? out : undefined, href: "/stock?filtre=out", urgent: out > 0 },
-    { label: t("home.low"), count: stock.levels.data ? short.length - out : undefined, href: "/stock?filtre=low" },
-    { label: t("home.pending"), count: withStatus("PENDING"), href: "/demandes" },
-    { label: t("home.approved"), count: withStatus("APPROVED"), href: "/demandes" },
-    { label: t("home.receivable"), count: orders.data?.filter(isReceivable).length, href: "/achats" },
+  const tasks: { name: "outbox" | "out" | "low" | "pending" | "approved" | "receivable"; count: number | undefined; href: Href; urgent?: boolean }[] = [
+    { name: "outbox", count: waiting || undefined, href: "/envois", urgent: true },
+    { name: "out", count: stock.levels.data ? out : undefined, href: "/stock?filtre=out", urgent: out > 0 },
+    { name: "low", count: stock.levels.data ? short.length - out : undefined, href: "/stock?filtre=low" },
+    { name: "pending", count: withStatus("PENDING"), href: "/demandes" },
+    { name: "approved", count: withStatus("APPROVED"), href: "/demandes" },
+    { name: "receivable", count: orders.data?.filter(isReceivable).length, href: "/achats" },
   ];
 
   const refresh = async () => {
@@ -66,8 +66,8 @@ export default function HomeScreen() {
             .filter((task) => task.count !== undefined)
             .map((task) => (
               <Row
-                key={task.label}
-                title={task.label}
+                key={task.name}
+                title={t(`home.${task.name}.${lang === "fr" ? (task.count! < 2 ? "one" : "other") : task.count === 1 ? "one" : "other"}`)}
                 onPress={() => router.push(task.href)}
                 leading={
                   <Text variant="figure" tone={task.urgent ? "accent" : task.count ? "text" : "muted"} style={styles.count}>
@@ -100,7 +100,7 @@ const useStyles = createStyles((c: Colors) =>
     page: { flex: 1, backgroundColor: c.page },
     place: { paddingHorizontal: 16, paddingTop: 20, gap: 2 },
     agency: { fontSize: 25, lineHeight: 32 },
-    count: { width: 58, textAlign: "right" },
+    count: { minWidth: 30 },
     end: { height: 28 },
   }),
 );

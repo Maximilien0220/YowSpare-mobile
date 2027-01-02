@@ -1,3 +1,4 @@
+import { KERNEL_URL } from "@/config";
 import type { Transport } from "@/kernel/kernelClient";
 import type { Profile } from "@/features/session/store";
 
@@ -228,7 +229,7 @@ const answer = (method: string, path: string, search: URLSearchParams, body: Jso
 
 export const demoTransport: Transport = async (url, init) => {
   const [address = "", search = ""] = url.split("?");
-  const path = address.replace(/^https?:\/\/[^/]+/, "");
+  const path = address.replace(KERNEL_URL, "");
   const body = init.body ? (JSON.parse(init.body) as Json) : {};
   // Copie : les écrans ne doivent pas partager d'objets avec l'état du jeu d'exemple.
   return JSON.parse(JSON.stringify(answer(init.method, path, new URLSearchParams(search), body))) as { status: number; payload: unknown };

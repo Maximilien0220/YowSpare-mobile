@@ -1,6 +1,6 @@
 # YowSpare mobile : les conditions à respecter
 
-*Mise à jour du 30/12/2026. Ce document part de la synthèse générale des conditions Yowyob et
+*Mise à jour du 02/01/2027. Ce document part de la synthèse générale des conditions Yowyob et
 l'applique à YowSpare mobile. Sources : `SSO-CONTRAT (1).md`, `note-aux-developpeurs.md`,
 `annonce-2026-12-28.md`, `annonce-utilisateurs.md`, `cahier-sso-applications.pdf`,
 `cahier-plans.pdf`, `Yowyob_Guide_Developpeurs_API.pdf`, `external-payment-integration (2).md`
@@ -8,8 +8,19 @@ et le guide public <https://auth.yowyob.com/docs/sso>, étape 18.*
 
 L'application permet au personnel d'atelier et de magasin de consulter le stock de pièces de
 rechange, d'enregistrer des mouvements, de traiter les demandes de matériel et de réceptionner les
-commandes. Elle appelle directement l'API déjà en service sur `https://kernel-core.yowyob.com`.
-Elle ne modifie pas la plateforme web et n'en dépend pas.
+commandes. Elle ne modifie pas la plateforme web.
+
+**Mode de connexion en service : `serveur`.** La déclaration du client public attend un administrateur.
+D'ici là, l'application fait comme le site : e-mail et mot de passe, à travers le serveur de YowSpare.
+
+- Les appels vont à `https://spare.yowyob.com/api/kernel/…`. Ce serveur ajoute la clé de
+  `yowspare-backend`, qui ne quitte pas le serveur et n'est donc pas dans l'APK.
+- Étapes : `discover-contexts`, `select-context`, puis `login/mfa/confirm` si un code est demandé. La
+  session se prolonge par `POST /api/auth/refresh`.
+- Le mot de passe n'est ni enregistré ni journalisé.
+- C'est une solution d'attente : les sections 1, 2 et 5 décrivent la cible, activée par
+  `EXPO_PUBLIC_LOGIN_MODE=sso` sans autre changement de code. Les autres sections valent dans les deux
+  modes.
 
 ---
 

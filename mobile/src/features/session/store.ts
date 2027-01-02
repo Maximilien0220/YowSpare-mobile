@@ -1,11 +1,13 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { bindSession, kernelFetch, KernelApiError, setTransport, type KernelContext } from "@/kernel/kernelClient";
+import { LOGIN_MODE } from "@/config";
 import { clearTokens, readTokens, saveTokens, type StoredTokens } from "@/storage/authStorage";
-import { permissionsOf, pickAgency, readClaims } from "./rules";
+import { confirmCode, findWorkspaces, firstOwnedOrganization, openWorkspace, refreshSession } from "./password";
+import { grantOf, mustEnableMfa, permissionsOf, pickAgency, readClaims } from "./rules";
 import { refreshTokens, requestTokens } from "./sso";
 import type { AuthorizeOptions } from "./oauth";
-import type { Agency, Organization, SwitchResponse, TokenResponse, User, WorkContext } from "./types";
+import type { Agency, LoginSession, Organization, SwitchResponse, TokenResponse, User, WorkContext, Workspace } from "./types";
 
 export type Profile = {
   user: User;
@@ -25,7 +27,7 @@ type SessionState = {
 };
 
 export class SessionError extends Error {
-  constructor(public readonly reason: "organization" | "agency") {
+  constructor(public readonly reason: "organization" | "agency" | "mfa" | "session") {
     super(reason);
     this.name = "SessionError";
   }
@@ -82,7 +84,12 @@ const refresh = () => {
   refreshing ??= (async () => {
     if (!tokens?.refreshToken) return expire();
     try {
-      const next = await refreshTokens(tokens.refreshToken);
+      const { tenantId, organizationId } = currentContext();
+      const next =
+        LOGIN_MODE === "sso"
+          ? await refreshTokens(tokens.refreshToken)
+          : await refreshSession(tokens.refreshToken, { tenantId, organizationId });
+      if (!next.access_token) return expire();
       tokens = storedTokens(next.access_token, next.refresh_token ?? tokens.refreshToken, next.expires_in);
       // Enregistré avant tout nouvel appel : l'ancien jeton de renouvellement est déjà révoqué.
       await saveTokens(tokens);
@@ -103,7 +110,8 @@ const refresh = () => {
 const followContext = async (next: TokenResponse) => {
   const { profile } = useSession.getState();
   if (!profile) return;
-  const permissions = permissionsOf(next.access_token);
+  const granted = permissionsOf(next.access_token);
+  const permissions = granted.length ? granted : profile.permissions;
   if (next.organization_id && next.organization_id !== profile.organization.id) {
     await saveProfile(await loadProfile(next));
   } else if (next.agency_id && next.agency_id !== profile.agencyId) {
@@ -193,13 +201,55 @@ export async function signIn(options: AuthorizeOptions = {}): Promise<boolean> {
   const granted = await requestTokens(askPassword && !options.prompt ? { ...options, prompt: "login" } : options);
   if (!granted) return false;
 
+  await openSession(granted);
+  return true;
+}
+
+async function openSession(granted: TokenResponse, authorities: string[] = []) {
   const profile = await loadProfile(granted);
+  if (!profile.permissions.length) profile.permissions = authorities;
   tokens = storedTokens(granted.access_token, granted.refresh_token, granted.expires_in);
   await saveTokens(tokens);
   await AsyncStorage.multiRemove([ASK_PASSWORD_KEY]);
   useSession.setState({ status: "signedIn", demo: false, expired: false });
   await saveProfile(profile);
-  return true;
+}
+
+export type PasswordStep =
+  | { kind: "workspace"; selectionToken: string; workspaces: Workspace[] }
+  | { kind: "code"; mfaToken: string; tenantId?: string; organizationId?: string }
+  | { kind: "done" };
+
+/** Première étape. Avec un seul espace de travail, il est ouvert sans poser de question. */
+export async function signInWithPassword(email: string, password: string): Promise<PasswordStep> {
+  const { selectionToken, workspaces } = await findWorkspaces(email, password);
+  const [first] = workspaces;
+  if (!selectionToken || !first) throw new SessionError("organization");
+  return workspaces.length > 1 ? { kind: "workspace", selectionToken, workspaces } : chooseWorkspace(selectionToken, first);
+}
+
+export async function chooseWorkspace(selectionToken: string, workspace: Workspace): Promise<PasswordStep> {
+  const { session, tenantId, organizationId } = await openWorkspace(selectionToken, workspace);
+  if (session.nextStep === "CONFIRM_MFA" && session.mfaToken) {
+    return { kind: "code", mfaToken: session.mfaToken, tenantId, organizationId };
+  }
+  return accept(session, tenantId, organizationId);
+}
+
+export const confirmSignIn = async (step: Extract<PasswordStep, { kind: "code" }>, code: string) =>
+  accept(
+    await confirmCode(step.mfaToken, code, { tenantId: step.tenantId, organizationId: step.organizationId }),
+    step.tenantId,
+    step.organizationId,
+  );
+
+async function accept(session: LoginSession, tenantId?: string, organizationId?: string): Promise<PasswordStep> {
+  const granted = grantOf(session, tenantId, organizationId);
+  if (!granted) throw new SessionError("session");
+  if (mustEnableMfa(session)) throw new SessionError("mfa");
+  granted.organization_id ??= await firstOwnedOrganization({ accessToken: granted.access_token, tenantId: granted.tenant_id });
+  await openSession(granted, session.authorities);
+  return { kind: "done" };
 }
 
 export const loadContexts = async () =>
@@ -238,6 +288,7 @@ export async function switchContext(target: { tenantId?: string; organizationId:
   }
 
   const accessToken = result.session?.accessToken;
+  if ((result.nextStep || !accessToken) && LOGIN_MODE === "serveur") throw new SessionError("session");
   if (result.nextStep || !accessToken) {
     // Contexte d'administration : le portail demande lui-même le second facteur.
     await signIn({ prompt: "select_account", organizationId: target.organizationId, agencyId: target.agencyId });

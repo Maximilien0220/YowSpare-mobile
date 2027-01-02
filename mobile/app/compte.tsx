@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 import { useOutbox } from "@/features/movements/store";
 import { openAccountSecurity } from "@/features/session/sso";
-import { loadContexts, signOut, switchContext, useSession } from "@/features/session/store";
+import { loadContexts, SessionError, signOut, switchContext, useSession } from "@/features/session/store";
 import type { WorkContext } from "@/features/session/types";
 import { useSessionProfile } from "@/features/session/useProfile";
 import { errorText, useText } from "@/i18n";
@@ -32,7 +32,7 @@ export default function AccountScreen() {
     try {
       await switchContext(target);
     } catch (failure) {
-      setError(errorText(t, failure));
+      setError(failure instanceof SessionError ? t("login.reconnect") : errorText(t, failure));
     } finally {
       setBusy(null);
     }

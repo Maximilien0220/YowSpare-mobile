@@ -46,3 +46,33 @@ export type SwitchResponse = {
   selectedAgencyId?: string | null;
   session?: { accessToken?: string; refreshToken?: string; expiresInSeconds?: number; accessExpiresInSeconds?: number };
 };
+
+type LoginOrganization = {
+  organizationId?: string;
+  organizationCode?: string;
+  shortName?: string;
+  longName?: string;
+  displayName?: string;
+  legalName?: string;
+};
+
+export type LoginContext = { contextId?: string; tenantId?: string; organizations?: LoginOrganization[] };
+
+/** Un espace de travail proposé après la vérification du mot de passe. */
+export type Workspace = { contextId: string; tenantId: string; organizationId?: string; name: string };
+
+export type LoginSession = {
+  id?: string;
+  tenantId?: string;
+  accessToken?: string;
+  sessionToken?: string;
+  refreshToken?: string;
+  expiresInSeconds?: number;
+  accessExpiresInSeconds?: number;
+  sharedSession?: { token?: string };
+  authorities?: string[];
+  organizations?: LoginOrganization[];
+  mfaEnabled?: boolean;
+  nextStep?: string;
+  mfaToken?: string;
+};

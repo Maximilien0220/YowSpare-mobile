@@ -4,7 +4,7 @@ import { buildStockLines, findByCode, parseQuantity, searchLines, stockState } f
 import { nextOrderStatus, receivedByLine } from "../src/features/purchases/rules";
 import { issueReference, remainingToIssue } from "../src/features/requests/rules";
 import { authorizeUrl, CallbackError, readCallback } from "../src/features/session/oauth";
-import { can, permissionsOf, pickAgency } from "../src/features/session/rules";
+import { can, grantOf, mustEnableMfa, permissionsOf, pickAgency, workspacesOf } from "../src/features/session/rules";
 
 test("état du stock : le seuil minimal est inclus", () => {
   assert.equal(stockState(0, 5), "out");
@@ -81,6 +81,7 @@ test("droits lus dans le jeton", () => {
   assert.deepEqual(permissionsOf(token), ["inventory:read", "ROLE_STAFF#org"]);
   assert.equal(can(permissionsOf(token), "inventory:write"), false);
   assert.equal(can([], "inventory:write"), true);
+  assert.equal(can(["ROLE_TECHNICIAN"], "inventory:write"), true);
   assert.equal(can(["ROLE_ORGANIZATION_ADMIN#x"], "inventory:write"), true);
 });
 
@@ -89,4 +90,25 @@ test("agence de départ", () => {
   assert.equal(pickAgency(agencies, "1"), "1");
   assert.equal(pickAgency(agencies, null), "2");
   assert.equal(pickAgency([]), undefined);
+});
+
+test("connexion par le serveur : espaces de travail et jetons", () => {
+  const spaces = workspacesOf([
+    { contextId: "c1", tenantId: "tenant-numero-1", organizations: [{ organizationId: "o1", shortName: "Atelier" }, { organizationId: "o2", organizationCode: "DEPOT" }] },
+    { contextId: "c2", tenantId: "tenant-numero-2" },
+    { tenantId: "sans-contexte" },
+  ]);
+  assert.deepEqual(spaces.map((space) => [space.organizationId, space.name]), [["o1", "Atelier"], ["o2", "DEPOT"], [undefined, "tenant-n"]]);
+
+  assert.equal(grantOf({ nextStep: "CONFIRM_MFA", mfaToken: "m" }), null);
+  const granted = grantOf({ accessToken: "a", refreshToken: "r", accessExpiresInSeconds: 900, tenantId: "t", organizations: [{ organizationId: "o" }] }, undefined, "choisie");
+  assert.equal(granted?.organization_id, "choisie");
+  assert.equal(granted?.tenant_id, "t");
+  assert.equal(granted?.expires_in, 900);
+});
+
+test("double vérification exigée des seuls administrateurs", () => {
+  assert.equal(mustEnableMfa({ mfaEnabled: false, authorities: ["ROLE_TENANT_ADMIN#abc"] }), true);
+  assert.equal(mustEnableMfa({ mfaEnabled: true, authorities: ["ROLE_TENANT_ADMIN"] }), false);
+  assert.equal(mustEnableMfa({ mfaEnabled: false, authorities: ["ROLE_TECHNICIAN"] }), false);
 });

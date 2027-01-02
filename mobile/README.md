@@ -1,7 +1,11 @@
 # YowSpare mobile
 
 Application Android de YowSpare, en React Native (Expo). Elle suit le modèle `mobile-expo` de
-DevStarter et appelle directement le noyau Yowyob avec le jeton de la personne connectée.
+DevStarter et utilise les mêmes comptes et les mêmes données que le site.
+
+Elle appelle l'API à travers le serveur de YowSpare (`https://spare.yowyob.com/api/kernel`), qui ajoute
+la clé de l'application `yowspare-backend`. Aucune clé ne se trouve dans l'APK. Quand le client public
+`yowspare-mobile` sera validé, `EXPO_PUBLIC_LOGIN_MODE=sso` fera passer la connexion par Yowyob One ID.
 
 Les règles à respecter sont dans [docs/conditions-application-mobile.md](docs/conditions-application-mobile.md).
 

@@ -1,4 +1,4 @@
-import type { Agency } from "./types";
+import type { Agency, LoginContext, LoginSession, TokenResponse, Workspace } from "./types";
 
 /** L'agence du jeton prime. Sinon le siège, sinon la première agence ouverte. */
 export const pickAgency = (agencies: Agency[], fromToken?: string | null) =>
@@ -28,11 +28,52 @@ export const permissionsOf = (token: string) => {
 
 /**
  * Masque une action quand le jeton prouve que la personne n'en a pas le droit.
- * Sans liste de droits dans le jeton, l'action reste visible et le noyau tranche.
+ * Sans droits détaillés, par exemple quand seul un rôle est connu, l'action reste visible et le noyau tranche.
  */
 export const can = (permissions: string[], wanted: string) => {
-  if (!permissions.length) return true;
   const names = permissions.map((permission) => permission.split("#", 1)[0]!.trim().toUpperCase());
+  if (!names.some((name) => name.includes(":"))) return true;
   const target = wanted.toUpperCase();
   return names.some((name) => /ADMIN|OWNER/.test(name)) || names.includes(target);
 };
+
+/** Un compte peut avoir plusieurs espaces, et un espace plusieurs organisations : on les met à plat. */
+export const workspacesOf = (contexts: LoginContext[] = []): Workspace[] =>
+  contexts.flatMap(({ contextId, tenantId, organizations }) => {
+    if (!contextId || !tenantId) return [];
+    const fallback = tenantId.slice(0, 8);
+    if (!organizations?.length) return [{ contextId, tenantId, name: fallback }];
+    return organizations.map((organization) => ({
+      contextId,
+      tenantId,
+      organizationId: organization.organizationId,
+      name:
+        organization.displayName ||
+        organization.shortName ||
+        organization.longName ||
+        organization.legalName ||
+        organization.organizationCode ||
+        fallback,
+    }));
+  });
+
+/** Ramène la réponse de connexion du noyau à la forme des jetons OAuth, utilisée partout ailleurs. */
+export const grantOf = (session: LoginSession, tenantId?: string, organizationId?: string): TokenResponse | null => {
+  const accessToken = session.accessToken || session.sessionToken || session.sharedSession?.token;
+  if (!accessToken) return null;
+  return {
+    access_token: accessToken,
+    refresh_token: session.refreshToken,
+    expires_in: session.accessExpiresInSeconds ?? session.expiresInSeconds,
+    tenant_id: tenantId || session.tenantId,
+    organization_id: organizationId || session.organizations?.[0]?.organizationId,
+    user_id: session.id,
+  };
+};
+
+/** La plateforme impose la double vérification aux administrateurs, comme le fait le site. */
+export const mustEnableMfa = (session: LoginSession) =>
+  session.mfaEnabled === false &&
+  (session.authorities ?? []).some((authority) =>
+    /^(ROLE_)?(SYSTEM|TENANT|GENERAL|IAM)_ADMIN$|:ADMIN$/.test(authority.split("#", 1)[0]!.trim().toUpperCase()),
+  );
