@@ -82,13 +82,13 @@ export const StockRow = ({ line }: { line: StockLine }) => {
 
 const useStyles = createStyles((c: Colors) =>
   StyleSheet.create({
-  label: { width: 58, height: 50, borderRadius: 3, backgroundColor: c.label, alignItems: "center", justifyContent: "center", paddingHorizontal: 5, borderWidth: 1, borderColor: c.label },
+  label: { width: 58, height: 50, borderRadius: 6, backgroundColor: c.tint, alignItems: "center", justifyContent: "center", paddingHorizontal: 5, borderWidth: 1, borderColor: c.tint },
   labelEmpty: { backgroundColor: "transparent", borderColor: c.line },
-  labelMain: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 20, color: c.onBar },
-  labelLevel: { fontFamily: fonts.medium, fontSize: 14, lineHeight: 18, color: c.onBar },
+  labelMain: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 20, color: c.link },
+  labelLevel: { fontFamily: fonts.medium, fontSize: 14, lineHeight: 18, color: c.link },
   labelNone: { fontSize: 12, lineHeight: 15, textAlign: "center" },
-  gauge: { height: 6, marginTop: 8, marginBottom: 2, backgroundColor: c.line, borderRadius: 1 },
-  gaugeFill: { height: 6, backgroundColor: c.muted, borderRadius: 1 },
+  gauge: { height: 6, marginTop: 8, marginBottom: 2, backgroundColor: c.line, borderRadius: 3 },
+  gaugeFill: { height: 6, backgroundColor: c.primary, borderRadius: 3 },
   gaugeLow: { backgroundColor: c.accent },
   gaugeMin: { position: "absolute", top: -3, width: 2, height: 12, backgroundColor: c.text },
   count: { alignItems: "flex-end", minWidth: 64 },

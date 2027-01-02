@@ -3,7 +3,7 @@ import { StyleSheet, Switch, View } from "react-native";
 import { errorText, useText } from "@/i18n";
 import { createStyles, useTheme, type Colors } from "@/theme";
 import { parseDay } from "@/features/local/dates";
-import { Button, Field, Icon, Message, Page, Row, Section, Text } from "./kit";
+import { Button, Card, Field, Icon, Message, Page, Row, Text } from "./kit";
 import { StatusStrip } from "./status";
 
 export type Option = { value: string; label: string; detail?: string };
@@ -104,9 +104,13 @@ export function Form({ fields, initial = {}, submitLabel, onSubmit, check, dange
       {header}
       {error ? <Message tone="danger" text={error} /> : null}
       {confirming && danger ? <Message tone="danger" text={danger.text} /> : null}
-      {fields.map((field) => (
+      {fields.length ? (
+        <Card style={styles.fields}>
+          {fields.map((field) => (
         <FormField key={field.key} field={readOnly ? { ...field, locked: true } : field} value={values[field.key]} error={wrong[field.key]} onChange={(value) => set(field.key, value)} />
-      ))}
+          ))}
+        </Card>
+      ) : null}
       {children}
       {danger && !readOnly && !confirming ? (
         <View style={styles.danger}>
@@ -189,7 +193,8 @@ function Options({ field, value, error, onChange }: { field: FieldSpec; value: V
 
   return (
     <View style={styles.options}>
-      <Section title={field.label}>
+      <Text variant="strong">{field.label}</Text>
+      <View style={styles.box}>
         <Row
           title={multi ? t("form.selected", { count: chosen.length }) : (labels[0] ?? t("form.choose"))}
           detail={multi && labels.length ? labels.slice(0, 4).join(", ") : undefined}
@@ -206,27 +211,29 @@ function Options({ field, value, error, onChange }: { field: FieldSpec; value: V
             {options.length ? null : <Message text={t("form.noOption")} />}
           </View>
         ) : null}
+      </View>
         {error ? (
-          <Text variant="small" tone="danger" style={styles.hint}>
+          <Text variant="small" tone="danger">
             {error}
           </Text>
         ) : null}
         {field.hint ? (
-          <Text variant="small" tone="muted" style={styles.hint}>
+          <Text variant="small" tone="muted">
             {field.hint}
           </Text>
         ) : null}
-      </Section>
     </View>
   );
 }
 
 const useStyles = createStyles((c: Colors) =>
   StyleSheet.create({
-    options: { marginTop: -4 },
+    fields: { paddingVertical: 8 },
+    options: { gap: 7, paddingHorizontal: 16, marginVertical: 10 },
+    box: { borderWidth: 1, borderColor: c.line, borderRadius: 6, overflow: "hidden", backgroundColor: c.page },
     list: { backgroundColor: c.sunken, paddingBottom: 8 },
-    hint: { paddingHorizontal: 16, paddingTop: 6 },
-    switch: { flexDirection: "row", alignItems: "center", gap: 16, paddingHorizontal: 16, minHeight: 58, marginTop: 10, borderBottomWidth: 1, borderColor: c.line },
+    hint: { paddingHorizontal: 16, paddingBottom: 8 },
+    switch: { flexDirection: "row", alignItems: "center", gap: 16, paddingHorizontal: 16, minHeight: 58 },
     switchLabel: { flex: 1 },
     danger: { marginTop: 28, alignItems: "flex-start" },
   }),

@@ -22,6 +22,7 @@ export const useText = () => {
   const format = {
     number: (value: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value),
     date: (value: string) => new Date(value).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }),
+    day: (value: string) => new Date(value).toLocaleDateString(locale, { day: "numeric", month: "short" }),
     dateTime: (value: string) =>
       value.length === 10 ? new Date(value).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }) :
       new Date(value).toLocaleString(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }),

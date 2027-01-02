@@ -11,6 +11,7 @@ export type TokenResponse = {
 export type User = {
   id?: string;
   actorId?: string;
+  plan?: string;
   email?: string;
   username?: string;
   firstName?: string;

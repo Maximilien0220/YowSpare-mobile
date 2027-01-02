@@ -150,12 +150,12 @@ export const useWorkflowRequests = () => useRows<WorkflowRequest>("workflow", ()
 export const decideWorkflow = (id: string, decision: "approve" | "reject") => send("POST", `/api/spare/workflow/requests/${enc(id)}/${decision}`);
 
 /** Tous les mouvements de l'agence. Le noyau ne les donne que pièce par pièce. */
-export const useAgencyMovements = () => {
+export const useAgencyMovements = (wanted = true) => {
   const { organization, agencyId } = useProfile();
   const products = useProducts().data;
   return useQuery({
     queryKey: ["movements", organization.id, agencyId, "toutes"],
-    enabled: products !== undefined,
+    enabled: wanted && products !== undefined,
     queryFn: async () => {
       const groups = await mapConcurrent(products ?? [], 5, async (product) =>
         ((await kernelFetch<MovementRow[] | null>(`/api/inventory/movements${query({ organizationId: organization.id, agencyId, productId: product.id })}`)) ?? []).map(

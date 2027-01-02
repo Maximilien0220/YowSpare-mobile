@@ -28,7 +28,7 @@ export const Toast = () => {
 
 const useStyles = createStyles((c: Colors) =>
   StyleSheet.create({
-    toast: { position: "absolute", left: 16, right: 16, padding: 16, borderRadius: 4, backgroundColor: c.ok, elevation: 6 },
-    text: { color: c.onOk, fontFamily: fonts.medium },
+    toast: { position: "absolute", left: 16, right: 16, padding: 16, borderRadius: 8, borderWidth: 1, borderColor: c.greenLine, backgroundColor: c.toast, elevation: 6 },
+    text: { color: c.ok, fontFamily: fonts.medium },
   }),
 );

@@ -1,7 +1,7 @@
 import { StatusBar } from "expo-status-bar";
 import * as WebBrowser from "expo-web-browser";
 import { useState } from "react";
-import { Image, ScrollView, StyleSheet, View } from "react-native";
+import { Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KSM_URL, LOGIN_MODE, SERVER_URL } from "@/config";
 import { CallbackError } from "@/features/session/oauth";
@@ -9,8 +9,9 @@ import { isSsoAvailable } from "@/features/session/sso";
 import { chooseWorkspace, confirmSignIn, openDemo, SessionError, signIn, signInWithPassword, useSession, type PasswordStep } from "@/features/session/store";
 import { errorText, useText, type TextKey, type Translate } from "@/i18n";
 import { KernelApiError } from "@/kernel/kernelClient";
-import { createStyles, useTheme, type Colors } from "@/theme";
-import { Button, Field, Row, Text } from "@/ui/kit";
+import { createStyles, fonts, useTheme, type Colors } from "@/theme";
+import { Button, Card, Field, Icon, Row, Text } from "@/ui/kit";
+import { Floating, Reveal } from "@/ui/reveal";
 
 const SESSION_ERRORS: Record<SessionError["reason"], TextKey> = {
   organization: "login.noOrganization",
@@ -31,7 +32,7 @@ const loginError = (t: Translate, error: unknown, refused?: TextKey) => {
 
 export default function SignInScreen() {
   const { t } = useText();
-  const { isDark } = useTheme();
+  const { colors, isDark } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const expired = useSession((state) => state.expired);
@@ -113,25 +114,31 @@ export default function SignInScreen() {
           keyboardType="email-address"
           returnKeyType="next"
         />
-        <Field
-          label={t("login.password")}
-          value={password}
-          onChangeText={setPassword}
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete="current-password"
-          secureTextEntry={!visible}
-          returnKeyType="go"
-          onSubmitEditing={submit}
-        />
-      </View>
-      <View style={styles.reveal}>
-        <Button kind="plain" label={t(visible ? "login.hide" : "login.show")} onPress={() => setVisible(!visible)} />
+        <View>
+          <Field
+            label={t("login.password")}
+            value={password}
+            onChangeText={setPassword}
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="current-password"
+            secureTextEntry={!visible}
+            returnKeyType="go"
+            onSubmitEditing={submit}
+            style={styles.password}
+          />
+          <Pressable accessibilityRole="button" accessibilityLabel={t(visible ? "login.hide" : "login.show")} hitSlop={4} onPress={() => setVisible(!visible)} style={styles.eye}>
+            <Icon name={visible ? "eye-off-outline" : "eye-outline"} color={colors.muted} />
+          </Pressable>
+        </View>
       </View>
       {notice}
       <Button label={t("login.signIn")} busy={busy} onPress={submit} />
+      <Text variant="small" tone="muted" style={styles.center}>
+        {t("login.noAccount")}
+      </Text>
       <Button kind="outline" label={t("login.create")} disabled={busy} onPress={() => void WebBrowser.openBrowserAsync(`${SERVER_URL}/register`)} />
-      <Text variant="small" tone="muted">
+      <Text variant="small" tone="muted" style={styles.center}>
         {t("login.site")}
       </Text>
     </>
@@ -145,16 +152,17 @@ export default function SignInScreen() {
       automaticallyAdjustKeyboardInsets
     >
       <StatusBar style={isDark ? "light" : "dark"} />
-      <View style={styles.brand}>
-        <Image source={require("../assets/logo.png")} style={styles.logo} accessibilityLabel="YowSpare" />
-        <Text style={styles.name}>YowSpare</Text>
-        {step ? null : (
-          <Text tone="muted" style={styles.lead}>
-            {t("login.lead")}
-          </Text>
-        )}
-      </View>
-      <View style={styles.actions}>
+      <Reveal style={styles.brand}>
+        <Floating>
+          <Image source={require("../assets/logo.png")} style={styles.logo} accessibilityLabel="YowSpare" />
+        </Floating>
+        <Text accessibilityRole="header" style={styles.headline}>{t(step ? "login.title" : "login.headline")}</Text>
+        {step ? null : <Text tone="muted" style={styles.center}>{t("login.lead")}</Text>}
+      </Reveal>
+      <Reveal delay={120}>
+        <Card style={styles.card}>
+          <View style={styles.actions}>
+        {step ? null : <Text variant="heading" accessibilityRole="header">{t("login.title")}</Text>}
         {step?.kind === "workspace" ? (
           <>
             <Text variant="heading">{t("login.workspace")}</Text>
@@ -189,6 +197,8 @@ export default function SignInScreen() {
         ) : (
           credentials
         )}
+          </View>
+        </Card>
         <View style={styles.demo}>
           {step ? (
             <Button kind="plain" label={t("login.back")} disabled={busy} onPress={restart} />
@@ -196,7 +206,7 @@ export default function SignInScreen() {
             <Button kind="plain" label={t("login.demo")} disabled={busy} onPress={() => void openDemo()} />
           )}
         </View>
-      </View>
+      </Reveal>
     </ScrollView>
   );
 }
@@ -204,17 +214,19 @@ export default function SignInScreen() {
 const useStyles = createStyles((c: Colors) =>
   StyleSheet.create({
     page: { flex: 1, backgroundColor: c.page },
-    content: { flexGrow: 1, paddingHorizontal: 24, justifyContent: "space-between", gap: 20 },
-    brand: { flexGrow: 1, justifyContent: "center" },
-    // Le logo est livré sur fond blanc : le cadre l'assume, y compris en affichage sombre.
-    logo: { width: 104, height: 104, borderRadius: 4, backgroundColor: "#FFFFFF", marginLeft: -8 },
-    name: { fontFamily: "Roboto-Bold", fontSize: 34, lineHeight: 42, marginTop: 12 },
-    lead: { fontSize: 17, lineHeight: 25, marginTop: 4, maxWidth: 300 },
+    content: { flexGrow: 1, justifyContent: "center" },
+    brand: { alignItems: "center", gap: 10, paddingHorizontal: 24 },
+    // Le logo est livré sur fond blanc : le rond l'assume, comme dans l'en-tête du site.
+    logo: { width: 88, height: 88, borderRadius: 44, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: c.line },
+    headline: { fontFamily: fonts.bold, fontSize: 27, lineHeight: 34, textAlign: "center", marginTop: 6 },
+    center: { textAlign: "center" },
+    card: { padding: 16, marginTop: 22 },
     actions: { gap: 12 },
     // Les champs et les lignes ont déjà leur marge : on les aligne sur les boutons.
-    fields: { marginHorizontal: -16, marginTop: -20 },
+    fields: { marginHorizontal: -16 },
     list: { marginHorizontal: -16 },
-    reveal: { alignItems: "flex-start", marginLeft: -16, marginVertical: -8 },
-    demo: { marginTop: 8, borderTopWidth: 1, borderColor: c.line, paddingTop: 8 },
+    password: { paddingRight: 52 },
+    eye: { position: "absolute", right: 18, bottom: 12, width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+    demo: { marginHorizontal: 16, marginTop: 10 },
   }),
 );

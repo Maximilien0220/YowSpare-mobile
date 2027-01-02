@@ -54,6 +54,7 @@ export default function InventoryScreen() {
         ]}
       />
       <FlatList
+        contentContainerStyle={{ paddingBottom: 24 }}
         data={visible}
         keyExtractor={(line) => line.product.id}
         ListEmptyComponent={products.data ? <Message text={t(filter === "done" ? "count.noneDone" : "count.allDone")} /> : <QueryState query={products} />}

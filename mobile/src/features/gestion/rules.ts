@@ -19,6 +19,19 @@ const within = (movement: MovementRow, days: number, now: number) => {
   return Number.isFinite(at) && at > now - days * DAY;
 };
 
+/** Nombre de mouvements par jour, du plus ancien au plus récent, comme la courbe du tableau de bord du site. */
+export const movementsPerDay = (movements: MovementRow[], days: number, now = Date.now()) => {
+  const counts = new Array<number>(days).fill(0);
+  const recent = movements.filter((movement) => {
+    const age = Math.floor((now - Date.parse(movement.occurredAt ?? "")) / DAY);
+    if (!(age >= 0 && age < days)) return false;
+    counts[days - age - 1]! += 1;
+    return true;
+  });
+  const at = (age: number) => new Date(now - age * DAY).toISOString();
+  return { counts, recent, first: at(days - 1), middle: at(Math.floor((days - 1) / 2)), last: at(0) };
+};
+
 /** Quantité sortie par pièce sur la période. Un brouillon non validé ne compte pas. */
 export const usageByPart = (movements: MovementRow[], days: number, now = Date.now()) => {
   const usage = new Map<string, number>();

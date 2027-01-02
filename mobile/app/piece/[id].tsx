@@ -11,7 +11,7 @@ import { useStockLines } from "@/features/stock/useStockLines";
 import { useText } from "@/i18n";
 import { imageSource } from "@/kernel/kernelClient";
 import { createStyles, type Colors } from "@/theme";
-import { Button, Fact, Icon, Message, Page, QueryState, Row, Section, Text } from "@/ui/kit";
+import { Button, Card, Fact, Icon, Message, Page, QueryState, Row, Section, Text } from "@/ui/kit";
 import { StatusStrip } from "@/ui/status";
 import { Gauge, ShelfLabel, stateTone } from "@/ui/stock";
 
@@ -67,7 +67,7 @@ export default function PartScreen() {
       <Stack.Screen options={{ title: product.sku ?? "" }} />
       <StatusStrip />
       {image ? <Image source={imageSource(image)} style={styles.image} resizeMode="contain" accessibilityLabel={product.name} /> : null}
-      <View style={styles.head}>
+      <Card style={styles.head}>
         <Text style={styles.name} accessibilityRole="header">
           {product.name}
         </Text>
@@ -87,9 +87,9 @@ export default function PartScreen() {
             {t("part.pending", { delta: `${delta > 0 ? "+" : ""}${format.number(delta)}` })}
           </Text>
         ) : null}
-      </View>
+      </Card>
 
-      <View style={styles.facts}>
+      <Section>
         <Fact label={t("part.available")} value={reserved ? withUnit(balance.data?.availableQuantity) : undefined} />
         <Fact label={t("part.reserved")} value={reserved ? withUnit(reserved) : undefined} />
         <Fact label={t("part.min")} value={withUnit(product.minStockLevel)} />
@@ -99,7 +99,7 @@ export default function PartScreen() {
           label={t("part.cost")}
           value={typeof product.defaultCostPrice === "number" ? [format.number(product.defaultCostPrice), product.currency].filter(Boolean).join(" ") : undefined}
         />
-      </View>
+      </Section>
 
       {canMove ? (
         <Section title={t("part.more")}>
@@ -143,13 +143,12 @@ export default function PartScreen() {
 const useStyles = createStyles((c: Colors) =>
   StyleSheet.create({
     image: { height: 200, backgroundColor: "#FFFFFF", borderBottomWidth: 1, borderColor: c.line },
-    head: { paddingHorizontal: 16, paddingTop: 20, gap: 4 },
+    head: { padding: 16 },
     name: { fontFamily: "Roboto-Bold", fontSize: 25, lineHeight: 32 },
     stock: { flexDirection: "row", alignItems: "center", gap: 16, marginTop: 16, marginBottom: 6 },
     stockText: { flex: 1, flexDirection: "row", alignItems: "baseline", gap: 10, flexWrap: "wrap" },
     quantity: { fontFamily: "Roboto-Bold", fontSize: 44, lineHeight: 52, fontVariant: ["tabular-nums"] },
     pending: { marginTop: 8 },
-    facts: { marginTop: 20, borderTopWidth: 1, borderColor: c.line },
     movement: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1, borderColor: c.line },
     movementText: { flex: 1 },
     movementCount: { fontSize: 19 },

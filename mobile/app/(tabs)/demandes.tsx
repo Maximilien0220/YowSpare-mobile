@@ -4,7 +4,7 @@ import { useDepartments, useRequests } from "@/features/requests/api";
 import { requestStatus, sortRequests } from "@/features/requests/rules";
 import { statusText, useText } from "@/i18n";
 import { createStyles, type Colors } from "@/theme";
-import { Button, Message, QueryState, Row, Text } from "@/ui/kit";
+import { Button, Message, PageHeader, QueryState, Row, Text } from "@/ui/kit";
 import { StatusStrip } from "@/ui/status";
 
 export default function RequestsScreen() {
@@ -18,6 +18,8 @@ export default function RequestsScreen() {
     <View style={styles.page}>
       <StatusStrip />
       <FlatList
+        contentContainerStyle={styles.content}
+        ListHeaderComponent={<PageHeader title={t("menu.requests")} subtitle={t("page.requests")} />}
         data={sortRequests(requests.data ?? [])}
         keyExtractor={(request) => request.id}
         refreshing={requests.isRefetching}
@@ -52,7 +54,8 @@ export default function RequestsScreen() {
 const useStyles = createStyles((c: Colors) =>
   StyleSheet.create({
     page: { flex: 1, backgroundColor: c.page },
+    content: { paddingBottom: 24 },
     status: { fontFamily: "Roboto-Medium", marginTop: 2 },
-    footer: { flexDirection: "row", padding: 12, paddingHorizontal: 16, borderTopWidth: 1, borderColor: c.line },
+    footer: { flexDirection: "row", padding: 12, paddingHorizontal: 16, borderTopWidth: 1, borderColor: c.line, backgroundColor: c.card },
   }),
 );

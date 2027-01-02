@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { codeFrom, rackOf } from "../src/features/catalog/rules";
-import { isProtectedRole, isSparePermission, isStrongPassword, planFor, reportOf, toCsv, type MovementRow } from "../src/features/gestion/rules";
+import { movementsPerDay, isProtectedRole, isSparePermission, isStrongPassword, planFor, reportOf, toCsv, type MovementRow } from "../src/features/gestion/rules";
 import { addDays, dayText, parseDay } from "../src/features/local/dates";
 import { mergeLines, totalsOf, workOrderReference } from "../src/features/local/rules";
 import { GESTION } from "../src/i18n/gestion";
@@ -69,4 +69,12 @@ test("chaque texte existe dans les deux langues, sans tiret long", () => {
     assert.ok(!/—/.test(fr + en), key);
     assert.deepEqual(fr.match(/\{\w+\}/g), en.match(/\{\w+\}/g), key);
   }
+});
+
+test("la courbe du tableau de bord compte les mouvements du jour le plus ancien au plus récent", () => {
+  const now = Date.parse("2027-01-02T12:00:00Z");
+  const at = (occurredAt?: string) => ({ id: occurredAt ?? "sans-date", productId: "p", occurredAt });
+  const { counts, recent } = movementsPerDay([at("2027-01-02T08:00:00Z"), at("2027-01-01T08:00:00Z"), at("2027-01-01T09:00:00Z"), at("2026-12-01T08:00:00Z"), at()], 7, now);
+  assert.deepEqual(counts, [0, 0, 0, 0, 0, 2, 1]);
+  assert.equal(recent.length, 3);
 });

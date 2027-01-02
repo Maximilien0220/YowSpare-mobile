@@ -2,10 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 import Constants from "expo-constants";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Alert, StyleSheet, View } from "react-native";
-import { useOutbox } from "@/features/movements/store";
+import { StyleSheet, View } from "react-native";
 import { openAccountSecurity } from "@/features/session/sso";
-import { loadContexts, SessionError, signOut, switchContext, useSession } from "@/features/session/store";
+import { loadContexts, SessionError, switchContext, useSession } from "@/features/session/store";
+import { useLeave } from "@/features/session/useLeave";
 import type { WorkContext } from "@/features/session/types";
 import { useSessionProfile } from "@/features/session/useProfile";
 import { errorText, useText } from "@/i18n";
@@ -19,7 +19,7 @@ export default function AccountScreen() {
   const profile = useSessionProfile();
   const demo = useSession((state) => state.demo);
   const { lang, theme } = usePreferences();
-  const waiting = useOutbox((state) => state.entries.length);
+  const leave = useLeave();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const contexts = useQuery({ queryKey: ["contexts", profile?.user.id], queryFn: loadContexts, enabled: !demo && profile !== null });
@@ -43,14 +43,6 @@ export default function AccountScreen() {
   const openOrganization = (context: WorkContext) => {
     const main = context.agencies?.find((agency) => agency.headquarter) ?? context.agencies?.[0];
     return change(context.organizationId, { tenantId: context.tenantId, organizationId: context.organizationId, agencyId: main?.agencyId });
-  };
-
-  const leave = () => {
-    if (demo || !waiting) return void signOut();
-    Alert.alert(t("account.signOut"), t("account.signOutPending"), [
-      { text: t("common.cancel"), style: "cancel" },
-      { text: t("account.signOut"), onPress: () => void signOut() },
-    ]);
   };
 
   return (

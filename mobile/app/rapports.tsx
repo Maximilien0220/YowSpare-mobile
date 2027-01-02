@@ -79,8 +79,8 @@ const useStyles = createStyles((c: Colors) =>
     bar: { paddingHorizontal: 16, paddingVertical: 10, gap: 6 },
     barText: { flexDirection: "row", justifyContent: "space-between", gap: 16 },
     barLabel: { flex: 1 },
-    track: { height: 8, backgroundColor: c.line, borderRadius: 1 },
-    fill: { height: 8, backgroundColor: c.label, borderRadius: 1 },
+    track: { height: 8, backgroundColor: c.line, borderRadius: 4 },
+    fill: { height: 8, backgroundColor: c.primary, borderRadius: 4 },
     fillTone: { backgroundColor: c.accent },
   }),
 );

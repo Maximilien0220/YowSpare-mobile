@@ -1,6 +1,6 @@
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
-import { type ComponentProps, type ReactNode } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text as NativeText, TextInput, View, type TextProps, type TextInputProps } from "react-native";
+import { createContext, useContext, type ComponentProps, type ReactNode } from "react";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text as NativeText, TextInput, View, type TextProps, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { errorText, useText } from "@/i18n";
 import { createStyles, fonts, useTheme, type Colors } from "@/theme";
@@ -12,7 +12,7 @@ export const Icon = ({ name, size = 22, color }: { name: IconName; size?: number
   return <MaterialCommunityIcons name={name} size={size} color={color ?? colors.text} />;
 };
 
-type Tone = "text" | "muted" | "accent" | "danger" | "ok";
+type Tone = "text" | "muted" | "link" | "accent" | "danger" | "ok";
 type Variant = "body" | "small" | "strong" | "heading" | "figure";
 
 export const Text = ({ variant = "body", tone = "text", style, ...props }: TextProps & { variant?: Variant; tone?: Tone }) => {
@@ -48,7 +48,7 @@ type ButtonProps = {
 export const Button = ({ label, onPress, kind = "primary", tone, icon, busy, disabled, grow }: ButtonProps) => {
   const styles = useStyles();
   const { colors } = useTheme();
-  const color = tone === "danger" ? colors.danger : kind === "primary" ? colors.onPrimary : colors.primary;
+  const color = tone === "danger" ? colors.danger : kind === "primary" ? colors.onPrimary : kind === "plain" ? colors.link : colors.text;
   const inactive = busy || disabled;
   return (
     <Pressable
@@ -61,7 +61,8 @@ export const Button = ({ label, onPress, kind = "primary", tone, icon, busy, dis
         kind === "primary" && styles.buttonPrimary,
         kind === "outline" && styles.buttonOutline,
         grow && styles.grow,
-        (pressed || disabled) && styles.dimmed,
+        pressed && styles.buttonPressed,
+        disabled && styles.dimmed,
       ]}
     >
       {busy ? <ActivityIndicator color={color} /> : icon ? <Icon name={icon} size={20} color={color} /> : null}
@@ -73,13 +74,66 @@ export const Button = ({ label, onPress, kind = "primary", tone, icon, busy, dis
 export const Section = ({ title, children }: { title?: string; children: ReactNode }) => {
   const styles = useStyles();
   return (
-    <View style={styles.section}>
+    <Card>
       {title ? (
         <Text variant="heading" accessibilityRole="header" style={styles.sectionTitle}>
           {title}
         </Text>
       ) : null}
       {children}
+    </Card>
+  );
+};
+
+const InCard = createContext(false);
+
+/** La carte du site. Une ligne posée hors d'une carte devient elle-même une carte. */
+export const Card = ({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) => {
+  const styles = useStyles();
+  return (
+    <InCard value>
+      <View style={[styles.card, style]}>
+        <View style={styles.cardContent}>{children}</View>
+      </View>
+    </InCard>
+  );
+};
+
+/** En-tête de page du site : titre, sous-titre et, au besoin, actions. */
+export const PageHeader = ({ title, subtitle, children }: { title: string; subtitle?: string; children?: ReactNode }) => {
+  const styles = useStyles();
+  return (
+    <Card style={styles.pageHeader}>
+      <Text accessibilityRole="header" style={styles.pageTitle}>
+        {title}
+      </Text>
+      {subtitle ? (
+        <Text variant="small" tone="muted">
+          {subtitle}
+        </Text>
+      ) : null}
+      {children}
+    </Card>
+  );
+};
+
+/** La recherche arrondie de l'en-tête du site. */
+export const SearchBar = ({ value, onChange, label, placeholder }: { value: string; onChange: (value: string) => void; label: string; placeholder: string }) => {
+  const styles = useStyles();
+  const { colors } = useTheme();
+  return (
+    <View style={styles.search}>
+      <Icon name="magnify" color={colors.muted} />
+      <TextInput
+        accessibilityLabel={label}
+        placeholder={placeholder}
+        placeholderTextColor={colors.muted}
+        value={value}
+        onChangeText={onChange}
+        autoCorrect={false}
+        returnKeyType="search"
+        style={styles.searchInput}
+      />
     </View>
   );
 };
@@ -97,13 +151,15 @@ type RowProps = {
 
 export const Row = ({ title, detail, leading, trailing, onPress, selected, disabled, children }: RowProps) => {
   const styles = useStyles();
+  const { colors } = useTheme();
+  const inCard = useContext(InCard);
   return (
     <Pressable
       accessibilityRole={onPress ? "button" : undefined}
       accessibilityState={onPress ? { selected, disabled } : undefined}
       disabled={!onPress || disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed, disabled && styles.dimmed]}
+      style={({ pressed }) => [styles.row, !inCard && styles.rowCard, selected && styles.selected, pressed && styles.pressed, disabled && styles.dimmed]}
     >
       {leading}
       <View style={styles.rowBody}>
@@ -117,7 +173,7 @@ export const Row = ({ title, detail, leading, trailing, onPress, selected, disab
         ) : null}
         {children}
       </View>
-      {trailing ?? (selected ? <Icon name="check" /> : onPress ? <Chevron /> : null)}
+      {trailing ?? (selected ? <Icon name="check" color={colors.link} /> : onPress ? <Chevron /> : null)}
     </Pressable>
   );
 };
@@ -200,7 +256,7 @@ const Step = ({ icon, label, onPress }: { icon: IconName; label: string; onPress
   );
 };
 
-/** Onglets de texte soulignés, pour filtrer une liste ou choisir entre quelques valeurs. */
+/** Les onglets encadrés du site, pour filtrer une liste ou choisir entre quelques valeurs. */
 export function Choices<T extends string>({ options, value, onChange }: { options: { value: T; label: string }[]; value: T; onChange: (value: T) => void }) {
   const styles = useStyles();
   return (
@@ -215,7 +271,7 @@ export function Choices<T extends string>({ options, value, onChange }: { option
             onPress={() => onChange(option.value)}
             style={[styles.choice, selected && styles.choiceSelected]}
           >
-            <Text variant={selected ? "strong" : "body"} tone={selected ? "text" : "muted"}>
+            <Text variant="small" tone={selected ? "link" : "muted"} style={styles.choiceLabel}>
               {option.label}
             </Text>
           </Pressable>
@@ -262,34 +318,44 @@ const useStyles = createStyles((c: Colors) =>
   body: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 23 },
   small: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20 },
   strong: { fontFamily: fonts.medium, fontSize: 16, lineHeight: 22 },
-  heading: { fontFamily: fonts.bold, fontSize: 19, lineHeight: 26 },
-  figure: { fontFamily: fonts.bold, fontSize: 24, lineHeight: 30, fontVariant: ["tabular-nums"] },
+  heading: { fontFamily: fonts.medium, fontSize: 17, lineHeight: 24 },
+  figure: { fontFamily: fonts.bold, fontSize: 22, lineHeight: 28, fontVariant: ["tabular-nums"] },
   page: { flex: 1, backgroundColor: c.page },
-  pageContent: { paddingBottom: 32 },
-  footer: { flexDirection: "row", gap: 10, paddingHorizontal: 16, paddingTop: 12, borderTopWidth: 1, borderColor: c.line, backgroundColor: c.page },
-  button: { minHeight: 50, borderRadius: 4, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
-  buttonPrimary: { backgroundColor: c.primary },
-  buttonOutline: { borderWidth: 1.5, borderColor: c.primary },
+  pageContent: { paddingBottom: 28 },
+  card: { marginHorizontal: 16, marginTop: 14, borderRadius: 8, borderWidth: 1, borderColor: c.line, backgroundColor: c.card, overflow: "hidden" },
+  // Le filet de la dernière ligne passe sous le bord de la carte.
+  cardContent: { marginBottom: -1 },
+  pageHeader: { paddingHorizontal: 16, paddingVertical: 16 },
+  pageTitle: { fontFamily: fonts.medium, fontSize: 21, lineHeight: 28 },
+  search: { flexDirection: "row", alignItems: "center", gap: 10, marginHorizontal: 16, marginTop: 10, paddingHorizontal: 16, minHeight: 48, borderRadius: 24, borderWidth: 1, borderColor: c.line, backgroundColor: c.card },
+  searchInput: { flex: 1, minWidth: 0, minHeight: 46, fontFamily: fonts.regular, fontSize: 16, color: c.text },
+  footer: { flexDirection: "row", gap: 10, paddingHorizontal: 16, paddingTop: 12, borderTopWidth: 1, borderColor: c.line, backgroundColor: c.card },
+  button: { minHeight: 48, borderRadius: 6, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  buttonPrimary: { backgroundColor: c.primary, shadowColor: "#2563EB", shadowOpacity: 0.3, shadowRadius: 10, shadowOffset: { width: 0, height: 2 }, elevation: 3 },
+  buttonOutline: { borderWidth: 1, borderColor: c.line, backgroundColor: c.card },
+  buttonPressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
   buttonLabel: { fontFamily: fonts.medium, fontSize: 16 },
   grow: { flex: 1 },
   dimmed: { opacity: 0.5 },
   pressed: { backgroundColor: c.sunken },
-  section: { marginTop: 26 },
-  sectionTitle: { paddingHorizontal: 16, paddingBottom: 8 },
-  row: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 64, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderColor: c.line },
+  selected: { backgroundColor: c.tint },
+  sectionTitle: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 },
+  row: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 60, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderColor: c.line },
+  rowCard: { marginHorizontal: 16, marginTop: 10, borderWidth: 1, borderRadius: 8, backgroundColor: c.card },
   rowBody: { flex: 1, gap: 2 },
   fact: { flexDirection: "row", justifyContent: "space-between", gap: 20, paddingHorizontal: 16, paddingVertical: 11, borderBottomWidth: 1, borderColor: c.line },
   factValue: { flexShrink: 1, textAlign: "right", fontVariant: ["tabular-nums"] },
-  field: { gap: 7, paddingHorizontal: 16, marginTop: 20 },
-  input: { fontFamily: fonts.regular, fontSize: 16, color: c.text, minHeight: 50, borderWidth: 1, borderColor: c.muted, borderRadius: 4, paddingHorizontal: 14, backgroundColor: c.page },
+  field: { gap: 7, paddingHorizontal: 16, marginVertical: 10 },
+  input: { fontFamily: fonts.regular, fontSize: 16, color: c.text, minHeight: 48, borderWidth: 1, borderColor: c.line, borderRadius: 6, paddingHorizontal: 14, backgroundColor: c.page },
   inputMultiline: { minHeight: 92, paddingVertical: 12, textAlignVertical: "top" },
-  stepper: { flexDirection: "row", borderWidth: 1, borderColor: c.muted, borderRadius: 4, overflow: "hidden" },
-  step: { width: 60, minHeight: 58, alignItems: "center", justifyContent: "center", backgroundColor: c.sunken },
-  stepperInput: { flex: 1, minWidth: 0, textAlign: "center", fontFamily: fonts.bold, fontSize: 24, color: c.text, fontVariant: ["tabular-nums"] },
-  choices: { flexDirection: "row", gap: 22, paddingHorizontal: 16, borderBottomWidth: 1, borderColor: c.line },
-  choice: { minHeight: 48, justifyContent: "center", borderBottomWidth: 3, borderColor: "transparent" },
-  choiceSelected: { borderColor: c.accent },
-  message: { paddingHorizontal: 16, paddingVertical: 24 },
+  stepper: { flexDirection: "row", borderWidth: 1, borderColor: c.line, borderRadius: 6, overflow: "hidden" },
+  step: { width: 60, minHeight: 56, alignItems: "center", justifyContent: "center", backgroundColor: c.sunken },
+  stepperInput: { flex: 1, minWidth: 0, textAlign: "center", fontFamily: fonts.bold, fontSize: 24, color: c.text, backgroundColor: c.page, fontVariant: ["tabular-nums"] },
+  choices: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingHorizontal: 16, paddingVertical: 12 },
+  choice: { minHeight: 42, justifyContent: "center", paddingHorizontal: 14, borderRadius: 6, borderWidth: 1, borderColor: c.line, backgroundColor: c.card },
+  choiceSelected: { borderColor: c.link, backgroundColor: c.tint },
+  choiceLabel: { fontFamily: fonts.medium },
+  message: { paddingHorizontal: 16, paddingVertical: 20 },
   messageAction: { marginTop: 14, alignItems: "flex-start" },
 }),
 );

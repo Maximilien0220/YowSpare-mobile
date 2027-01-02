@@ -6,7 +6,7 @@ import { can } from "@/features/session/rules";
 import { useProfile } from "@/features/session/useProfile";
 import { statusText, useText } from "@/i18n";
 import { createStyles, type Colors } from "@/theme";
-import { Icon, Message, QueryState, Row, Text } from "@/ui/kit";
+import { Icon, Message, PageHeader, QueryState, Row, Text } from "@/ui/kit";
 import { StatusStrip } from "@/ui/status";
 
 export default function OrdersScreen() {
@@ -19,11 +19,12 @@ export default function OrdersScreen() {
     <View style={styles.page}>
       <StatusStrip />
       <FlatList
+        contentContainerStyle={styles.content}
         data={sortOrders(orders.data ?? [])}
         keyExtractor={(order) => order.id}
         refreshing={orders.isRefetching}
         onRefresh={() => void orders.refetch()}
-        ListHeaderComponent={<>{canOrder ? <Row title={t("order.new")} leading={<Icon name="plus" />} onPress={() => router.push("/nouvelle-commande")} /> : null}<Row title={t("order.suppliers")} leading={<Icon name="domain" />} onPress={() => router.push("/fournisseurs")} /></>}
+        ListHeaderComponent={<><PageHeader title={t("menu.orders")} subtitle={t("page.orders")} />{canOrder ? <Row title={t("order.new")} leading={<Icon name="plus" />} onPress={() => router.push("/nouvelle-commande")} /> : null}<Row title={t("order.suppliers")} leading={<Icon name="domain" />} onPress={() => router.push("/fournisseurs")} /></>}
         ListEmptyComponent={orders.data ? <Message text={t("order.empty")} /> : <QueryState query={orders} />}
         renderItem={({ item }) => (
           <Row
@@ -42,5 +43,5 @@ export default function OrdersScreen() {
 }
 
 const useStyles = createStyles((c: Colors) =>
-  StyleSheet.create({ page: { flex: 1, backgroundColor: c.page }, status: { fontFamily: "Roboto-Medium", marginTop: 2 } }),
+  StyleSheet.create({ page: { flex: 1, backgroundColor: c.page }, content: { paddingBottom: 24 }, status: { fontFamily: "Roboto-Medium", marginTop: 2 } }),
 );

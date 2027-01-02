@@ -2,7 +2,7 @@ import { useState, type ReactElement, type ReactNode } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 import { useText } from "@/i18n";
 import { createStyles, type Colors } from "@/theme";
-import { Button, Field, Message, QueryState } from "./kit";
+import { Button, Message, QueryState, SearchBar } from "./kit";
 import { StatusStrip } from "./status";
 
 type Source<T> = { data: T[] | undefined; isPending: boolean; error: unknown; isRefetching?: boolean; refetch: () => unknown };
@@ -30,6 +30,7 @@ export function ListPage<T extends { id: string }>({
       <StatusStrip />
       <FlatList
         data={visible}
+        contentContainerStyle={styles.content}
         keyExtractor={(row) => row.id}
         renderItem={({ item }) => render(item)}
         keyboardShouldPersistTaps="handled"
@@ -39,9 +40,7 @@ export function ListPage<T extends { id: string }>({
           <>
             {header}
             {search && rows.length > 6 ? (
-              <View style={styles.search}>
-                <Field label={t("common.search")} value={text} onChangeText={setText} autoCorrect={false} />
-              </View>
+              <SearchBar label={t("common.search")} placeholder={t("common.search")} value={text} onChange={setText} />
             ) : null}
           </>
         }
@@ -63,7 +62,7 @@ export const localQuery = <T,>(data: T[]): Source<T> => ({ data, isPending: fals
 const useStyles = createStyles((c: Colors) =>
   StyleSheet.create({
     page: { flex: 1, backgroundColor: c.page },
-    search: { paddingBottom: 14, marginTop: -6, borderBottomWidth: 1, borderColor: c.line },
-    footer: { flexDirection: "row", paddingHorizontal: 16, paddingVertical: 12, borderTopWidth: 1, borderColor: c.line },
+    content: { paddingBottom: 24 },
+    footer: { flexDirection: "row", paddingHorizontal: 16, paddingVertical: 12, borderTopWidth: 1, borderColor: c.line, backgroundColor: c.card },
   }),
 );

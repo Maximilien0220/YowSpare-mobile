@@ -20,7 +20,7 @@ import { Toast } from "@/ui/toast";
 void SplashScreen.preventAutoHideAsync();
 
 const TITLED: [string, TextKey][] = [
-  ["menu", "menu.title"], ["approbations", "approval.title"], ["tracabilite", "trace.title"], ["rapports", "report.title"], ["planification", "plan.title"],
+  ["approbations", "approval.title"], ["tracabilite", "trace.title"], ["rapports", "report.title"], ["planification", "plan.title"],
   ["article", "article.new"], ["categories", "category.title"], ["categorie", "category.new"], ["emplacement", "place.title"], ["entrepot", "warehouse.title"], ["photo", "photo.title"],
   ["fournisseurs", "order.suppliers"], ["fournisseur", "supplier.new"], ["nouvelle-commande", "order.new"],
   ["devis", "quote.title"], ["devis-nouveau", "quote.one"], ["devis-detail", "quote.one"],
@@ -65,7 +65,7 @@ export default function RootLayout() {
 }
 
 function Navigation() {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const { t } = useText();
   const signedIn = useSession((state) => state.status === "signedIn");
   const owner = useSession((state) => `${state.demo}:${state.profile?.organization.id ?? ""}:${state.profile?.user.id ?? ""}`);
@@ -92,11 +92,11 @@ function Navigation() {
 
   return (
     <>
-      <StatusBar style="light" />
+      <StatusBar style={isDark ? "light" : "dark"} />
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: colors.bar },
-          headerTintColor: colors.onBar,
+          headerStyle: { backgroundColor: colors.page },
+          headerTintColor: colors.text,
           headerTitleStyle: { fontFamily: fonts.medium, fontSize: 19 },
           headerShadowVisible: false,
           headerBackButtonDisplayMode: "minimal",
@@ -108,6 +108,7 @@ function Navigation() {
         </Stack.Protected>
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="menu" options={{ headerShown: false, presentation: "transparentModal", animation: "none", contentStyle: { backgroundColor: "transparent" } }} />
           <Stack.Screen name="piece/[id]" options={{ title: "" }} />
           <Stack.Screen name="mouvement" options={{ title: "" }} />
           <Stack.Screen name="retour" options={{ title: t("return.title") }} />
