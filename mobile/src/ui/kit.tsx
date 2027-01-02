@@ -4,6 +4,8 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text as NativeTex
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { errorText, useText } from "@/i18n";
 import { createStyles, fonts, useTheme, type Colors } from "@/theme";
+import { Backdrop, Sheen } from "./glass";
+import { Touch } from "./motion";
 
 export type IconName = ComponentProps<typeof MaterialCommunityIcons>["name"];
 
@@ -26,6 +28,7 @@ export const Page = ({ children, footer }: { children: ReactNode; footer?: React
   const insets = useSafeAreaInsets();
   return (
     <View style={styles.page}>
+      <Backdrop />
       <ScrollView contentContainerStyle={styles.pageContent} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
         {children}
       </ScrollView>
@@ -51,23 +54,19 @@ export const Button = ({ label, onPress, kind = "primary", tone, icon, busy, dis
   const color = tone === "danger" ? colors.danger : kind === "primary" ? colors.onPrimary : kind === "plain" ? colors.link : colors.text;
   const inactive = busy || disabled;
   return (
-    <Pressable
+    <Touch
       accessibilityRole="button"
       accessibilityState={{ disabled: inactive, busy }}
       disabled={inactive}
+      haptic={kind !== "plain"}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.button,
-        kind === "primary" && styles.buttonPrimary,
-        kind === "outline" && styles.buttonOutline,
-        grow && styles.grow,
-        pressed && styles.buttonPressed,
-        disabled && styles.dimmed,
-      ]}
+      outer={[kind === "primary" && styles.buttonShadow, grow && styles.grow, disabled && styles.dimmed]}
+      style={[styles.button, kind === "primary" && styles.buttonPrimary, kind === "outline" && styles.buttonOutline]}
     >
+      {kind === "primary" ? <Sheen strong /> : null}
       {busy ? <ActivityIndicator color={color} /> : icon ? <Icon name={icon} size={20} color={color} /> : null}
       <NativeText style={[styles.buttonLabel, { color }]}>{label}</NativeText>
-    </Pressable>
+    </Touch>
   );
 };
 
@@ -93,6 +92,7 @@ export const Card = ({ children, style }: { children: ReactNode; style?: StylePr
   return (
     <InCard value>
       <View style={[styles.card, style]}>
+        <Sheen />
         <View style={styles.cardContent}>{children}</View>
       </View>
     </InCard>
@@ -153,14 +153,9 @@ export const Row = ({ title, detail, leading, trailing, onPress, selected, disab
   const styles = useStyles();
   const { colors } = useTheme();
   const inCard = useContext(InCard);
-  return (
-    <Pressable
-      accessibilityRole={onPress ? "button" : undefined}
-      accessibilityState={onPress ? { selected, disabled } : undefined}
-      disabled={!onPress || disabled}
-      onPress={onPress}
-      style={({ pressed }) => [styles.row, !inCard && styles.rowCard, selected && styles.selected, pressed && styles.pressed, disabled && styles.dimmed]}
-    >
+  const access = { accessibilityRole: onPress ? ("button" as const) : undefined, accessibilityState: onPress ? { selected, disabled } : undefined };
+  const content = (
+    <>
       {leading}
       <View style={styles.rowBody}>
         <Text variant="strong" numberOfLines={2}>
@@ -174,7 +169,17 @@ export const Row = ({ title, detail, leading, trailing, onPress, selected, disab
         {children}
       </View>
       {trailing ?? (selected ? <Icon name="check" color={colors.link} /> : onPress ? <Chevron /> : null)}
+    </>
+  );
+  // Dans une carte, la ligne s'éclaire. Seule, c'est toute la carte qui s'enfonce.
+  return inCard ? (
+    <Pressable {...access} disabled={!onPress || disabled} onPress={onPress} style={({ pressed }) => [styles.row, selected && styles.selected, pressed && styles.pressed, disabled && styles.dimmed]}>
+      {content}
     </Pressable>
+  ) : (
+    <Touch {...access} depth={0.975} disabled={!onPress || disabled} onPress={onPress} style={[styles.row, styles.rowCard, selected && styles.selected, disabled && styles.dimmed]}>
+      {content}
+    </Touch>
   );
 };
 
@@ -264,7 +269,7 @@ export function Choices<T extends string>({ options, value, onChange }: { option
       {options.map((option) => {
         const selected = option.value === value;
         return (
-          <Pressable
+          <Touch
             key={option.value}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
@@ -274,7 +279,7 @@ export function Choices<T extends string>({ options, value, onChange }: { option
             <Text variant="small" tone={selected ? "link" : "muted"} style={styles.choiceLabel}>
               {option.label}
             </Text>
-          </Pressable>
+          </Touch>
         );
       })}
     </View>
@@ -322,18 +327,18 @@ const useStyles = createStyles((c: Colors) =>
   figure: { fontFamily: fonts.bold, fontSize: 22, lineHeight: 28, fontVariant: ["tabular-nums"] },
   page: { flex: 1, backgroundColor: c.page },
   pageContent: { paddingBottom: 28 },
-  card: { marginHorizontal: 16, marginTop: 14, borderRadius: 8, borderWidth: 1, borderColor: c.line, backgroundColor: c.card, overflow: "hidden" },
+  card: { marginHorizontal: 16, marginTop: 14, borderRadius: 18, borderWidth: 1, borderColor: c.line, borderTopColor: c.edge, backgroundColor: c.card, overflow: "hidden" },
   // Le filet de la dernière ligne passe sous le bord de la carte.
   cardContent: { marginBottom: -1 },
   pageHeader: { paddingHorizontal: 16, paddingVertical: 16 },
   pageTitle: { fontFamily: fonts.medium, fontSize: 21, lineHeight: 28 },
   search: { flexDirection: "row", alignItems: "center", gap: 10, marginHorizontal: 16, marginTop: 10, paddingHorizontal: 16, minHeight: 48, borderRadius: 24, borderWidth: 1, borderColor: c.line, backgroundColor: c.card },
   searchInput: { flex: 1, minWidth: 0, minHeight: 46, fontFamily: fonts.regular, fontSize: 16, color: c.text },
-  footer: { flexDirection: "row", gap: 10, paddingHorizontal: 16, paddingTop: 12, borderTopWidth: 1, borderColor: c.line, backgroundColor: c.card },
-  button: { minHeight: 48, borderRadius: 6, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
-  buttonPrimary: { backgroundColor: c.primary, shadowColor: "#2563EB", shadowOpacity: 0.3, shadowRadius: 10, shadowOffset: { width: 0, height: 2 }, elevation: 3 },
+  footer: { flexDirection: "row", gap: 10, paddingHorizontal: 16, paddingTop: 12, borderTopWidth: 1, borderColor: c.line, backgroundColor: c.bar },
+  button: { minHeight: 50, borderRadius: 25, overflow: "hidden", paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  buttonPrimary: { backgroundColor: c.primary, borderWidth: 1, borderColor: "rgba(255, 255, 255, 0.22)" },
+  buttonShadow: { borderRadius: 25, backgroundColor: c.primary, shadowColor: "#2563EB", shadowOpacity: 0.3, shadowRadius: 10, shadowOffset: { width: 0, height: 2 }, elevation: 3 },
   buttonOutline: { borderWidth: 1, borderColor: c.line, backgroundColor: c.card },
-  buttonPressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
   buttonLabel: { fontFamily: fonts.medium, fontSize: 16 },
   grow: { flex: 1 },
   dimmed: { opacity: 0.5 },
@@ -341,18 +346,18 @@ const useStyles = createStyles((c: Colors) =>
   selected: { backgroundColor: c.tint },
   sectionTitle: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 },
   row: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 60, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderColor: c.line },
-  rowCard: { marginHorizontal: 16, marginTop: 10, borderWidth: 1, borderRadius: 8, backgroundColor: c.card },
+  rowCard: { marginHorizontal: 16, marginTop: 10, borderWidth: 1, borderRadius: 16, borderTopColor: c.edge, backgroundColor: c.card },
   rowBody: { flex: 1, gap: 2 },
   fact: { flexDirection: "row", justifyContent: "space-between", gap: 20, paddingHorizontal: 16, paddingVertical: 11, borderBottomWidth: 1, borderColor: c.line },
   factValue: { flexShrink: 1, textAlign: "right", fontVariant: ["tabular-nums"] },
   field: { gap: 7, paddingHorizontal: 16, marginVertical: 10 },
-  input: { fontFamily: fonts.regular, fontSize: 16, color: c.text, minHeight: 48, borderWidth: 1, borderColor: c.line, borderRadius: 6, paddingHorizontal: 14, backgroundColor: c.page },
+  input: { fontFamily: fonts.regular, fontSize: 16, color: c.text, minHeight: 48, borderWidth: 1, borderColor: c.line, borderRadius: 12, paddingHorizontal: 14, backgroundColor: c.page },
   inputMultiline: { minHeight: 92, paddingVertical: 12, textAlignVertical: "top" },
-  stepper: { flexDirection: "row", borderWidth: 1, borderColor: c.line, borderRadius: 6, overflow: "hidden" },
+  stepper: { flexDirection: "row", borderWidth: 1, borderColor: c.line, borderRadius: 12, overflow: "hidden" },
   step: { width: 60, minHeight: 56, alignItems: "center", justifyContent: "center", backgroundColor: c.sunken },
   stepperInput: { flex: 1, minWidth: 0, textAlign: "center", fontFamily: fonts.bold, fontSize: 24, color: c.text, backgroundColor: c.page, fontVariant: ["tabular-nums"] },
   choices: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingHorizontal: 16, paddingVertical: 12 },
-  choice: { minHeight: 42, justifyContent: "center", paddingHorizontal: 14, borderRadius: 6, borderWidth: 1, borderColor: c.line, backgroundColor: c.card },
+  choice: { minHeight: 42, justifyContent: "center", paddingHorizontal: 16, borderRadius: 21, borderWidth: 1, borderColor: c.line, backgroundColor: c.card },
   choiceSelected: { borderColor: c.link, backgroundColor: c.tint },
   choiceLabel: { fontFamily: fonts.medium },
   message: { paddingHorizontal: 16, paddingVertical: 20 },

@@ -9,6 +9,7 @@ import { useStockLines } from "@/features/stock/useStockLines";
 import { useText } from "@/i18n";
 import { createStyles, type Colors } from "@/theme";
 import { Button, Choices, Message, QueryState, Row, Text } from "@/ui/kit";
+import { Backdrop } from "@/ui/glass";
 import { StatusStrip } from "@/ui/status";
 import { ShelfLabel } from "@/ui/stock";
 
@@ -40,6 +41,7 @@ export default function InventoryScreen() {
 
   return (
     <View style={styles.page}>
+      <Backdrop />
       <StatusStrip />
       <View style={styles.progress}>
         <Text variant="strong">{t("count.progress", { done: counted.length, total: lines.length })}</Text>

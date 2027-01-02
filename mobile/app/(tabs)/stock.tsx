@@ -6,7 +6,9 @@ import { useStockLines } from "@/features/stock/useStockLines";
 import { errorText, useText } from "@/i18n";
 import { createStyles, type Colors } from "@/theme";
 import { Choices, Icon, Message, PageHeader, QueryState, Row, SearchBar } from "@/ui/kit";
+import { Backdrop } from "@/ui/glass";
 import { StatusStrip } from "@/ui/status";
+import { useTabSpace } from "@/ui/tabbar";
 import { StockRow } from "@/ui/stock";
 
 type Filter = "all" | "low" | "out";
@@ -15,6 +17,7 @@ export default function StockScreen() {
   const { t } = useText();
   const styles = useStyles();
   const router = useRouter();
+  const space = useTabSpace();
   const params = useLocalSearchParams<{ filtre?: Filter; recherche?: string }>();
   const filter = params.filtre ?? "all";
   const [text, setText] = useState(params.recherche ?? "");
@@ -36,11 +39,12 @@ export default function StockScreen() {
 
   return (
     <View style={styles.page}>
+      <Backdrop />
       <StatusStrip />
       <SearchBar label={t("common.search")} placeholder={t("stock.placeholder")} value={text} onChange={setText} />
       <FlatList
         data={visible}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={{ paddingBottom: space }}
         keyExtractor={(line) => line.product.id}
         renderItem={({ item }) => <StockRow line={item} />}
         keyboardShouldPersistTaps="handled"
@@ -83,6 +87,5 @@ export default function StockScreen() {
 const useStyles = createStyles((c: Colors) =>
   StyleSheet.create({
     page: { flex: 1, backgroundColor: c.page },
-    content: { paddingBottom: 24 },
   }),
 );

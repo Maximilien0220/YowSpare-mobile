@@ -86,7 +86,7 @@ export default function MenuScreen() {
   const progress = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    Animated.timing(progress, { toValue: 1, duration: 200, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
+    Animated.timing(progress, { toValue: 1, duration: 260, easing: Easing.bezier(0.2, 0.7, 0.2, 1), useNativeDriver: true }).start();
   }, [progress]);
 
   const open = (href?: Href) => {
@@ -169,13 +169,13 @@ const Link = ({ icon, label, onPress, danger }: { icon: IconName; label: string;
 const useStyles = createStyles((c: Colors) =>
   StyleSheet.create({
     shade: { backgroundColor: "rgba(0, 0, 0, 0.45)" },
-    drawer: { position: "absolute", top: 0, bottom: 0, left: 0, width: WIDTH, backgroundColor: c.page, borderRightWidth: 1, borderColor: c.line },
+    drawer: { position: "absolute", top: 0, bottom: 0, left: 0, width: WIDTH, backgroundColor: c.page, borderRightWidth: 1, borderColor: c.edge, borderTopRightRadius: 24, borderBottomRightRadius: 24, overflow: "hidden" },
     person: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingBottom: 12, paddingTop: 4, borderBottomWidth: 1, borderColor: c.line },
     personText: { flex: 1, paddingTop: 8 },
     pressed: { backgroundColor: c.sunken },
     body: { flex: 1, flexDirection: "row" },
-    rail: { width: 60, alignItems: "center", paddingVertical: 12, gap: 6, borderRightWidth: 1, borderColor: c.line, backgroundColor: c.card },
-    module: { width: 46, height: 46, borderRadius: 12, alignItems: "center", justifyContent: "center" },
+    rail: { width: 60, alignItems: "center", paddingVertical: 12, gap: 6, borderRightWidth: 1, borderColor: c.line, backgroundColor: c.solid },
+    module: { width: 46, height: 46, borderRadius: 16, alignItems: "center", justifyContent: "center" },
     moduleActive: { backgroundColor: c.tint },
     links: { flex: 1, paddingTop: 14 },
     moduleName: { paddingHorizontal: 16, paddingBottom: 8 },

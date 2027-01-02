@@ -82,7 +82,7 @@ export const StockRow = ({ line }: { line: StockLine }) => {
 
 const useStyles = createStyles((c: Colors) =>
   StyleSheet.create({
-  label: { width: 58, height: 50, borderRadius: 6, backgroundColor: c.tint, alignItems: "center", justifyContent: "center", paddingHorizontal: 5, borderWidth: 1, borderColor: c.tint },
+  label: { width: 58, height: 50, borderRadius: 12, backgroundColor: c.tint, alignItems: "center", justifyContent: "center", paddingHorizontal: 5, borderWidth: 1, borderColor: c.tint },
   labelEmpty: { backgroundColor: "transparent", borderColor: c.line },
   labelMain: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 20, color: c.link },
   labelLevel: { fontFamily: fonts.medium, fontSize: 14, lineHeight: 18, color: c.link },

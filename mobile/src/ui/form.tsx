@@ -230,7 +230,7 @@ const useStyles = createStyles((c: Colors) =>
   StyleSheet.create({
     fields: { paddingVertical: 8 },
     options: { gap: 7, paddingHorizontal: 16, marginVertical: 10 },
-    box: { borderWidth: 1, borderColor: c.line, borderRadius: 6, overflow: "hidden", backgroundColor: c.page },
+    box: { borderWidth: 1, borderColor: c.line, borderRadius: 12, overflow: "hidden", backgroundColor: c.page },
     list: { backgroundColor: c.sunken, paddingBottom: 8 },
     hint: { paddingHorizontal: 16, paddingBottom: 8 },
     switch: { flexDirection: "row", alignItems: "center", gap: 16, paddingHorizontal: 16, minHeight: 58 },

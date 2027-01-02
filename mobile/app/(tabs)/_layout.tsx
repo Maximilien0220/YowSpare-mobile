@@ -1,8 +1,8 @@
 import { Tabs } from "expo-router";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useText, type TextKey } from "@/i18n";
-import { fonts, useTheme } from "@/theme";
+import { useTheme } from "@/theme";
 import { BrandHeader } from "@/ui/header";
+import { GlassTabBar } from "@/ui/tabbar";
 import { Icon, type IconName } from "@/ui/kit";
 
 const TABS: { name: string; title: TextKey; icon: IconName }[] = [
@@ -16,16 +16,13 @@ const TABS: { name: string; title: TextKey; icon: IconName }[] = [
 export default function TabsLayout() {
   const { t } = useText();
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
   return (
     <Tabs
+      tabBar={(props) => <GlassTabBar {...props} />}
       screenOptions={{
         header: () => <BrandHeader />,
+        animation: "shift",
         sceneStyle: { backgroundColor: colors.page },
-        tabBarActiveTintColor: colors.link,
-        tabBarInactiveTintColor: colors.muted,
-        tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 16 },
-        tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.line, height: 62 + insets.bottom, paddingTop: 5, paddingBottom: insets.bottom + 6 },
       }}
     >
       {TABS.map((tab) => (

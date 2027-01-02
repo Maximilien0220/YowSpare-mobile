@@ -7,19 +7,23 @@ import { useProfile } from "@/features/session/useProfile";
 import { statusText, useText } from "@/i18n";
 import { createStyles, type Colors } from "@/theme";
 import { Icon, Message, PageHeader, QueryState, Row, Text } from "@/ui/kit";
+import { Backdrop } from "@/ui/glass";
 import { StatusStrip } from "@/ui/status";
+import { useTabSpace } from "@/ui/tabbar";
 
 export default function OrdersScreen() {
   const { t, format } = useText();
   const styles = useStyles();
   const router = useRouter();
+  const space = useTabSpace();
   const orders = useOrders();
   const canOrder = can(useProfile().permissions, "procurement:write");
   return (
     <View style={styles.page}>
+      <Backdrop />
       <StatusStrip />
       <FlatList
-        contentContainerStyle={styles.content}
+        contentContainerStyle={{ paddingBottom: space }}
         data={sortOrders(orders.data ?? [])}
         keyExtractor={(order) => order.id}
         refreshing={orders.isRefetching}
@@ -43,5 +47,5 @@ export default function OrdersScreen() {
 }
 
 const useStyles = createStyles((c: Colors) =>
-  StyleSheet.create({ page: { flex: 1, backgroundColor: c.page }, content: { paddingBottom: 24 }, status: { fontFamily: "Roboto-Medium", marginTop: 2 } }),
+  StyleSheet.create({ page: { flex: 1, backgroundColor: c.page }, status: { fontFamily: "Roboto-Medium", marginTop: 2 } }),
 );

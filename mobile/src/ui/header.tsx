@@ -55,7 +55,7 @@ export const BrandHeader = () => {
 const useStyles = createStyles((c: Colors) =>
   StyleSheet.create({
     header: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, paddingBottom: 8, backgroundColor: c.page },
-    button: { width: 40, height: 40, marginTop: 8, alignItems: "center", justifyContent: "center", borderRadius: 10 },
+    button: { width: 40, height: 40, marginTop: 8, alignItems: "center", justifyContent: "center", borderRadius: 20 },
     framed: { borderWidth: 1, borderColor: c.line, backgroundColor: c.card },
     pressed: { backgroundColor: c.sunken },
     logo: { width: 32, height: 32, marginTop: 8, borderRadius: 16, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: c.line },

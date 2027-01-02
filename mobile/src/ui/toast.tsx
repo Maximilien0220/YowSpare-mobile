@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { create } from "zustand";
 import { createStyles, fonts, type Colors } from "@/theme";
 import { Text } from "./kit";
+import { Reveal } from "./motion";
 
 const useToast = create<{ text: string | null; id: number }>()(() => ({ text: null, id: 0 }));
 
@@ -20,15 +21,18 @@ export const Toast = () => {
   }, [text, id]);
   if (!text) return null;
   return (
-    <View pointerEvents="none" accessibilityLiveRegion="polite" style={[styles.toast, { top: insets.top + 64 }]}>
-      <Text style={styles.text}>{text}</Text>
+    <View pointerEvents="none" accessibilityLiveRegion="polite" style={[styles.place, { top: insets.top + 64 }]}>
+      <Reveal key={id} from={-24} style={styles.toast}>
+        <Text style={styles.text}>{text}</Text>
+      </Reveal>
     </View>
   );
 };
 
 const useStyles = createStyles((c: Colors) =>
   StyleSheet.create({
-    toast: { position: "absolute", left: 16, right: 16, padding: 16, borderRadius: 8, borderWidth: 1, borderColor: c.greenLine, backgroundColor: c.toast, elevation: 6 },
+    place: { position: "absolute", left: 16, right: 16 },
+    toast: { padding: 16, borderRadius: 16, borderWidth: 1, borderColor: c.greenLine, backgroundColor: c.toast, elevation: 6 },
     text: { color: c.ok, fontFamily: fonts.medium },
   }),
 );

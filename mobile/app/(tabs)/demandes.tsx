@@ -5,20 +5,24 @@ import { requestStatus, sortRequests } from "@/features/requests/rules";
 import { statusText, useText } from "@/i18n";
 import { createStyles, type Colors } from "@/theme";
 import { Button, Message, PageHeader, QueryState, Row, Text } from "@/ui/kit";
+import { Backdrop } from "@/ui/glass";
 import { StatusStrip } from "@/ui/status";
+import { useTabSpace } from "@/ui/tabbar";
 
 export default function RequestsScreen() {
   const { t, format } = useText();
   const styles = useStyles();
   const router = useRouter();
+  const space = useTabSpace();
   const requests = useRequests();
   const departments = useDepartments();
 
   return (
     <View style={styles.page}>
+      <Backdrop />
       <StatusStrip />
       <FlatList
-        contentContainerStyle={styles.content}
+        contentContainerStyle={{ paddingBottom: space + 62 }}
         ListHeaderComponent={<PageHeader title={t("menu.requests")} subtitle={t("page.requests")} />}
         data={sortRequests(requests.data ?? [])}
         keyExtractor={(request) => request.id}
@@ -44,7 +48,7 @@ export default function RequestsScreen() {
           );
         }}
       />
-      <View style={styles.footer}>
+      <View style={[styles.footer, { bottom: space }]}>
         <Button grow icon="plus" label={t("request.new")} onPress={() => router.push("/demande/nouvelle")} />
       </View>
     </View>
@@ -54,8 +58,7 @@ export default function RequestsScreen() {
 const useStyles = createStyles((c: Colors) =>
   StyleSheet.create({
     page: { flex: 1, backgroundColor: c.page },
-    content: { paddingBottom: 24 },
     status: { fontFamily: "Roboto-Medium", marginTop: 2 },
-    footer: { flexDirection: "row", padding: 12, paddingHorizontal: 16, borderTopWidth: 1, borderColor: c.line, backgroundColor: c.card },
+    footer: { position: "absolute", left: 16, right: 16, flexDirection: "row" },
   }),
 );

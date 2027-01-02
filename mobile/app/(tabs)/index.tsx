@@ -15,9 +15,11 @@ import { createStyles, fonts, useTheme, type Colors } from "@/theme";
 import { LowStockChart, ShareChart, TrendChart } from "@/ui/charts";
 import { displayName } from "@/ui/header";
 import { Button, Card, Choices, Fact, Icon, Message, QueryState, Row, Section, Text } from "@/ui/kit";
-import { Reveal } from "@/ui/reveal";
+import { Backdrop, Sheen } from "@/ui/glass";
+import { Reveal, Touch } from "@/ui/motion";
 import { StatusStrip } from "@/ui/status";
 import { StockRow } from "@/ui/stock";
+import { useTabSpace } from "@/ui/tabbar";
 
 type Period = "7" | "30" | "90";
 type Hue = "blue" | "green" | "amber" | "violet";
@@ -31,15 +33,17 @@ const Figure = ({ hue, title, value, href }: { hue: Hue; title: string; value?: 
   const { format } = useText();
   const router = useRouter();
   return (
-    <Pressable
+    <Touch
       accessibilityRole="button"
       accessibilityLabel={`${title} : ${value ?? "-"}`}
       onPress={() => router.push(href)}
-      style={({ pressed }) => [styles.figure, { backgroundColor: colors[`${hue}Card`], borderColor: colors[`${hue}Line`] }, pressed && styles.figurePressed]}
+      outer={styles.figureOuter}
+      style={[styles.figure, { backgroundColor: colors[`${hue}Card`], borderColor: colors[`${hue}Line`] }]}
     >
+      <Sheen />
       <Text variant="small" style={[styles.figureTitle, { color: colors[`${hue}Text`] }]}>{title}</Text>
       <Text style={[styles.figureValue, { color: colors[`${hue}Value`] }]}>{value === undefined ? "-" : format.number(value)}</Text>
-    </Pressable>
+    </Touch>
   );
 };
 
@@ -73,6 +77,7 @@ export default function HomeScreen() {
   const orders = useOrders();
   const employees = useEmployees();
   const waiting = useOutbox((state) => state.entries.length);
+  const space = useTabSpace();
   const [refreshing, setRefreshing] = useState(false);
   const [asked, setAsked] = useState(false);
   const [period, setPeriod] = useState<Period>("30");
@@ -117,8 +122,9 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.page}>
+      <Backdrop />
       <StatusStrip />
-      <ScrollView contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} />}>
+      <ScrollView contentContainerStyle={{ paddingBottom: space }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} />}>
         <Pressable accessibilityRole="search" accessibilityLabel={t("common.search")} onPress={() => router.push("/stock")} style={styles.search}>
           <Icon name="magnify" color={colors.muted} />
           <Text tone="muted">{t("home.search")}</Text>
@@ -238,14 +244,13 @@ export default function HomeScreen() {
 const useStyles = createStyles((c: Colors) =>
   StyleSheet.create({
     page: { flex: 1, backgroundColor: c.page },
-    content: { paddingBottom: 28 },
     search: { flexDirection: "row", alignItems: "center", gap: 10, marginHorizontal: 16, marginTop: 6, paddingHorizontal: 16, minHeight: 48, borderRadius: 24, borderWidth: 1, borderColor: c.line, backgroundColor: c.card },
     welcome: { paddingHorizontal: 16, paddingVertical: 26 },
     welcomeText: { fontFamily: fonts.medium, fontSize: 27, lineHeight: 34, textAlign: "center" },
     label: { fontFamily: fonts.medium, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 4 },
     figures: { flexDirection: "row", flexWrap: "wrap", gap: 12, paddingHorizontal: 16, marginTop: 14 },
-    figure: { flexGrow: 1, flexBasis: "45%", alignItems: "center", gap: 4, paddingHorizontal: 10, paddingVertical: 16, borderRadius: 8, borderWidth: 1 },
-    figurePressed: { opacity: 0.8, transform: [{ scale: 0.98 }] },
+    figureOuter: { flexGrow: 1, flexBasis: "45%" },
+    figure: { alignItems: "center", gap: 4, paddingHorizontal: 10, paddingVertical: 18, borderRadius: 18, borderWidth: 1, overflow: "hidden" },
     figureTitle: { fontFamily: fonts.medium, textAlign: "center" },
     figureValue: { fontFamily: fonts.bold, fontSize: 26, lineHeight: 32, fontVariant: ["tabular-nums"] },
     cardTitle: { flexDirection: "row", alignItems: "flex-start", gap: 12, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 },

@@ -3,6 +3,7 @@ import { FlatList, StyleSheet, View } from "react-native";
 import { useText } from "@/i18n";
 import { createStyles, type Colors } from "@/theme";
 import { Button, Message, QueryState, SearchBar } from "./kit";
+import { Backdrop } from "./glass";
 import { StatusStrip } from "./status";
 
 type Source<T> = { data: T[] | undefined; isPending: boolean; error: unknown; isRefetching?: boolean; refetch: () => unknown };
@@ -27,6 +28,7 @@ export function ListPage<T extends { id: string }>({
   const visible = search && words.length ? rows.filter((row) => words.every((word) => search(row).toLowerCase().includes(word))) : rows;
   return (
     <View style={styles.page}>
+      <Backdrop />
       <StatusStrip />
       <FlatList
         data={visible}
@@ -63,6 +65,6 @@ const useStyles = createStyles((c: Colors) =>
   StyleSheet.create({
     page: { flex: 1, backgroundColor: c.page },
     content: { paddingBottom: 24 },
-    footer: { flexDirection: "row", paddingHorizontal: 16, paddingVertical: 12, borderTopWidth: 1, borderColor: c.line, backgroundColor: c.card },
+    footer: { flexDirection: "row", paddingHorizontal: 16, paddingVertical: 12, borderTopWidth: 1, borderColor: c.line, backgroundColor: c.bar },
   }),
 );

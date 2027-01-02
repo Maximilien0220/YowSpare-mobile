@@ -5,11 +5,16 @@ import { usePreferences } from "./preferences";
 /** Mêmes couleurs que l'espace de travail du site (globals.css), pour que l'on reconnaisse le même produit. */
 const light = {
   page: "#F6F9FB",
-  card: "#FFFFFF",
+  /** Verre : laisse deviner le fond lumineux. */
+  card: "rgba(255, 255, 255, 0.78)",
+  /** Reflet sur le bord du verre. */
+  edge: "#FFFFFF",
+  bar: "#F8FBFE",
+  solid: "#FFFFFF",
   sunken: "#ECF3F8",
   text: "#0A1723",
   muted: "#556574",
-  line: "#DCE5ED",
+  line: "#D9E3EC",
   primary: "#2563EB",
   onPrimary: "#FFFFFF",
   link: "#1D5FD0",
@@ -26,11 +31,14 @@ const light = {
 
 const dark: typeof light = {
   page: "#050E17",
-  card: "#0A1723",
-  sunken: "#172632",
+  card: "rgba(20, 37, 58, 0.66)",
+  edge: "rgba(148, 190, 235, 0.22)",
+  bar: "#10202F",
+  solid: "#0A1723",
+  sunken: "#15273A",
   text: "#E5ECF1",
   muted: "#8FA1B0",
-  line: "#22343F",
+  line: "rgba(148, 180, 210, 0.18)",
   primary: "#2563EB",
   onPrimary: "#FFFFFF",
   link: "#6CB6FF",

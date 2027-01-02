@@ -99,6 +99,7 @@ function Navigation() {
           headerTintColor: colors.text,
           headerTitleStyle: { fontFamily: fonts.medium, fontSize: 19 },
           headerShadowVisible: false,
+          animation: "ios_from_right",
           headerBackButtonDisplayMode: "minimal",
           contentStyle: { backgroundColor: colors.page },
         }}

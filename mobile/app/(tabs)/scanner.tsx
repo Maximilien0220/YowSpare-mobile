@@ -9,11 +9,13 @@ import { useText } from "@/i18n";
 import { createStyles, type Colors } from "@/theme";
 import { Button, Message, Text } from "@/ui/kit";
 import { StatusStrip } from "@/ui/status";
+import { useTabSpace } from "@/ui/tabbar";
 
 export default function ScannerScreen() {
   const { t } = useText();
   const styles = useStyles();
   const router = useRouter();
+  const space = useTabSpace();
   const focused = useIsFocused();
   const products = useProducts();
   const [permission, requestPermission] = useCameraPermissions();
@@ -63,7 +65,7 @@ export default function ScannerScreen() {
         ) : null}
         <View style={styles.frame} pointerEvents="none" />
       </View>
-      <View style={styles.panel}>
+      <View style={[styles.panel, { paddingBottom: space }]}>
         {unknown ? (
           <>
             <Text accessibilityLiveRegion="polite">{t("scan.unknown", { code: unknown })}</Text>
@@ -88,7 +90,7 @@ const useStyles = createStyles((c: Colors) =>
   StyleSheet.create({
     page: { flex: 1, backgroundColor: c.page },
     camera: { flex: 1, backgroundColor: "#000000", alignItems: "center", justifyContent: "center", overflow: "hidden" },
-    frame: { width: "76%", aspectRatio: 1.5, borderWidth: 3, borderColor: "#FFFFFF", borderRadius: 4 },
+    frame: { width: "76%", aspectRatio: 1.5, borderWidth: 3, borderColor: "#FFFFFF", borderRadius: 24 },
     panel: { padding: 16, gap: 12 },
     hint: { textAlign: "center" },
   }),

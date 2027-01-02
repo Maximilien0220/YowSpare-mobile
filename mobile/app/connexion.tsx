@@ -1,7 +1,7 @@
 import { StatusBar } from "expo-status-bar";
 import * as WebBrowser from "expo-web-browser";
-import { useState } from "react";
-import { Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { Animated, Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KSM_URL, LOGIN_MODE, SERVER_URL } from "@/config";
 import { CallbackError } from "@/features/session/oauth";
@@ -11,7 +11,8 @@ import { errorText, useText, type TextKey, type Translate } from "@/i18n";
 import { KernelApiError } from "@/kernel/kernelClient";
 import { createStyles, fonts, useTheme, type Colors } from "@/theme";
 import { Button, Card, Field, Icon, Row, Text } from "@/ui/kit";
-import { Floating, Reveal } from "@/ui/reveal";
+import { Backdrop } from "@/ui/glass";
+import { Floating, Reveal, useReducedMotion } from "@/ui/motion";
 
 const SESSION_ERRORS: Record<SessionError["reason"], TextKey> = {
   organization: "login.noOrganization",
@@ -145,8 +146,9 @@ export default function SignInScreen() {
   );
 
   return (
+    <View style={styles.page}>
+    <Backdrop />
     <ScrollView
-      style={styles.page}
       contentContainerStyle={[styles.content, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 20 }]}
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets
@@ -156,8 +158,8 @@ export default function SignInScreen() {
         <Floating>
           <Image source={require("../assets/logo.png")} style={styles.logo} accessibilityLabel="YowSpare" />
         </Floating>
-        <Text accessibilityRole="header" style={styles.headline}>{t(step ? "login.title" : "login.headline")}</Text>
-        {step ? null : <Text tone="muted" style={styles.center}>{t("login.lead")}</Text>}
+        <Text accessibilityRole="header" style={styles.name}>YowSpare</Text>
+        <Tagline />
       </Reveal>
       <Reveal delay={120}>
         <Card style={styles.card}>
@@ -208,6 +210,36 @@ export default function SignInScreen() {
         </View>
       </Reveal>
     </ScrollView>
+    </View>
+  );
+}
+
+const TAGLINES: TextKey[] = ["login.lead", "login.tagline.place", "login.tagline.trace", "login.tagline.flow"];
+
+/** Le nom reste, la phrase change, comme sur la page d'accueil du site. */
+function Tagline() {
+  const { t } = useText();
+  const styles = useStyles();
+  const still = useReducedMotion();
+  const [index, setIndex] = useState(0);
+  const opacity = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    const fade = (toValue: number) => Animated.timing(opacity, { toValue, duration: 350, useNativeDriver: true });
+    const timer = setInterval(() => {
+      const next = () => setIndex((current) => (current + 1) % TAGLINES.length);
+      if (still) return next();
+      fade(0).start(({ finished }) => {
+        if (!finished) return;
+        next();
+        fade(1).start();
+      });
+    }, 4_500);
+    return () => clearInterval(timer);
+  }, [opacity, still]);
+  return (
+    <Animated.View style={[styles.tagline, { opacity }]}>
+      <Text tone="muted" style={styles.taglineText}>{t(TAGLINES[index]!)}</Text>
+    </Animated.View>
   );
 }
 
@@ -215,12 +247,15 @@ const useStyles = createStyles((c: Colors) =>
   StyleSheet.create({
     page: { flex: 1, backgroundColor: c.page },
     content: { flexGrow: 1, justifyContent: "center" },
-    brand: { alignItems: "center", gap: 10, paddingHorizontal: 24 },
+    brand: { alignItems: "center", gap: 8, paddingHorizontal: 24 },
     // Le logo est livré sur fond blanc : le rond l'assume, comme dans l'en-tête du site.
-    logo: { width: 88, height: 88, borderRadius: 44, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: c.line },
-    headline: { fontFamily: fonts.bold, fontSize: 27, lineHeight: 34, textAlign: "center", marginTop: 6 },
+    logo: { width: 96, height: 96, borderRadius: 28, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: c.line },
+    name: { fontFamily: fonts.bold, fontSize: 36, lineHeight: 44, textAlign: "center" },
+    // Deux lignes réservées : le formulaire ne bouge pas quand la phrase change.
+    tagline: { height: 50, justifyContent: "flex-start" },
+    taglineText: { fontSize: 17, lineHeight: 25, textAlign: "center" },
     center: { textAlign: "center" },
-    card: { padding: 16, marginTop: 22 },
+    card: { padding: 16, marginTop: 14 },
     actions: { gap: 12 },
     // Les champs et les lignes ont déjà leur marge : on les aligne sur les boutons.
     fields: { marginHorizontal: -16 },
