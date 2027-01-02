@@ -3,7 +3,7 @@ import * as WebBrowser from "expo-web-browser";
 import { useState } from "react";
 import { Image, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { LOGIN_MODE, SERVER_URL } from "@/config";
+import { KSM_URL, LOGIN_MODE, SERVER_URL } from "@/config";
 import { CallbackError } from "@/features/session/oauth";
 import { isSsoAvailable } from "@/features/session/sso";
 import { chooseWorkspace, confirmSignIn, openDemo, SessionError, signIn, signInWithPassword, useSession, type PasswordStep } from "@/features/session/store";
@@ -37,6 +37,7 @@ export default function SignInScreen() {
   const expired = useSession((state) => state.expired);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [needsSpace, setNeedsSpace] = useState(false);
   const [step, setStep] = useState<PasswordStep | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -46,10 +47,12 @@ export default function SignInScreen() {
   const run = async (action: () => Promise<unknown>, refused?: TextKey) => {
     setBusy(true);
     setError(null);
+    setNeedsSpace(false);
     try {
       await action();
     } catch (reason) {
       setError(loginError(t, reason, refused));
+      setNeedsSpace(reason instanceof SessionError && (reason.reason === "organization" || reason.reason === "agency"));
     } finally {
       setBusy(false);
     }
@@ -78,9 +81,12 @@ export default function SignInScreen() {
 
   const message = error ?? (expired && !step ? t("login.expired") : null);
   const notice = message ? (
-    <Text tone={error ? "danger" : "text"} accessibilityLiveRegion="polite">
-      {message}
-    </Text>
+    <>
+      <Text tone={error ? "danger" : "text"} accessibilityLiveRegion="polite">
+        {message}
+      </Text>
+      {needsSpace ? <Button kind="outline" icon="open-in-new" label={t("login.openKsm")} onPress={() => void WebBrowser.openBrowserAsync(KSM_URL)} /> : null}
+    </>
   ) : null;
 
   const sso = (
@@ -98,12 +104,12 @@ export default function SignInScreen() {
     <>
       <View style={styles.fields}>
         <Field
-          label={t("login.email")}
+          label={t("login.identifier")}
           value={email}
           onChangeText={setEmail}
           autoCapitalize="none"
           autoCorrect={false}
-          autoComplete="email"
+          autoComplete="username"
           keyboardType="email-address"
           returnKeyType="next"
         />

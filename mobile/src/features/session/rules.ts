@@ -8,6 +8,12 @@ export const pickAgency = (agencies: Agency[], fromToken?: string | null) =>
 
 type Claims = { permissions?: unknown; roles?: unknown; authorities?: unknown; exp?: number };
 
+export const OWNER = "ORGANIZATION_OWNER";
+
+/** Le propriétaire a tous les droits, même si son jeton ne les énumère pas. Même règle que sur le site. */
+export const isOwner = (user?: { actorId?: string } | null, organization?: { businessActorId?: string } | null) =>
+  Boolean(user?.actorId) && user!.actorId!.toLowerCase() === organization?.businessActorId?.toLowerCase();
+
 /** Lecture seule : la signature est vérifiée par le noyau, l'application n'en tire que l'affichage. */
 export const readClaims = (token: string): Claims => {
   try {
@@ -33,8 +39,10 @@ export const permissionsOf = (token: string) => {
 export const can = (permissions: string[], wanted: string) => {
   const names = permissions.map((permission) => permission.split("#", 1)[0]!.trim().toUpperCase());
   if (!names.some((name) => name.includes(":"))) return true;
+  if (names.some((name) => /(^|[_: ])(ADMIN|OWNER)$/.test(name))) return true;
   const target = wanted.toUpperCase();
-  return names.some((name) => /ADMIN|OWNER/.test(name)) || names.includes(target);
+  // Comme sur le site, pouvoir modifier suppose de pouvoir lire.
+  return names.includes(target) || names.includes(target.replace(/:READ$/, ":WRITE"));
 };
 
 /** Un compte peut avoir plusieurs espaces, et un espace plusieurs organisations : on les met à plat. */

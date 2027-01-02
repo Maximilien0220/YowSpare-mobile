@@ -10,6 +10,9 @@ import { Form, optionalText, textOf, type Values } from "@/ui/form";
 import { Icon, Message, Row } from "@/ui/kit";
 import { showToast } from "@/ui/toast";
 
+/** Ce que le serveur a bien gardé n'a pas besoin d'une copie sur le téléphone. */
+const unsaved = (typed = "", stored?: string | null) => (typed === (stored ?? "") ? undefined : typed);
+
 export default function SupplierScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { t } = useText();
@@ -30,9 +33,13 @@ export default function SupplierScreen() {
     router.back();
   };
   const save = async (values: Values) => {
-    const input = { name: textOf(values, "name"), enabled: values.enabled === true, notes: optionalText(values, "notes") };
+    const input = { name: textOf(values, "name"), enabled: values.enabled === true, notes: optionalText(values, "notes"), phone: optionalText(values, "phone"), email: optionalText(values, "email") };
     const saved = supplier ? await updateSupplier(supplier, input) : await createSupplier(organization.id, input);
-    await keepContact(supplier?.id ?? saved.id, { phone: optionalText(values, "phone"), email: optionalText(values, "email"), address: optionalText(values, "address") });
+    await keepContact(supplier?.id ?? saved.id, {
+      phone: unsaved(input.phone, saved?.phoneNumber),
+      email: unsaved(input.email, saved?.email),
+      address: optionalText(values, "address"),
+    });
     await done();
   };
 
@@ -57,7 +64,7 @@ export default function SupplierScreen() {
         ]}
         initial={{
           name: supplier ? supplierName(supplier) : "", phone: phone ?? "", email: email ?? "", address: contact?.address ?? "",
-          notes: supplier?.segment ?? "", enabled: supplier ? supplier.enabled !== false && supplier.active !== false : true,
+          notes: supplier?.notes ?? supplier?.segment ?? "", enabled: supplier ? supplier.enabled !== false && supplier.active !== false : true,
         }}
         submitLabel={t("common.save")}
         onSubmit={save}

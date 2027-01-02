@@ -9,6 +9,8 @@ export type Product = {
   unit?: string;
   currency?: string;
   defaultCostPrice?: number;
+  salePrice?: number;
+  categoryCode?: string;
   minStockLevel?: number | null;
   maxStockLevel?: number | null;
   imageUrl?: string;

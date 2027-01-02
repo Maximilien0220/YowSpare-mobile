@@ -37,7 +37,7 @@ const WITHDRAWN = new Set(["SUSPENDED", "RETIRED"]);
 
 const absentIsEmpty = <T>(request: Promise<T[] | null>) =>
   request.then((rows) => rows ?? []).catch((error: unknown) => {
-    if (error instanceof KernelApiError && (error.status === 404 || error.status === 403)) return [] as T[];
+    if (error instanceof KernelApiError && (error.status === 404 || error.status === 403 || error.isMissingRoute)) return [] as T[];
     throw error;
   });
 
@@ -66,6 +66,8 @@ export const loadProducts = async (organizationId: string): Promise<Product[]> =
         categoryName: (own?.categoryId && categoryById.get(own.categoryId)) || categoryByCode.get(row.categoryCode),
         unit: row.uomCode,
         currency: own?.currency ?? row.currency,
+        salePrice: row.unitPrice,
+        categoryCode: row.categoryCode,
         defaultCostPrice: own?.standardCost ?? row.cost ?? row.unitPrice,
         // Dès qu'un réglage YowSpare existe, ses seuils font foi, même vides.
         minStockLevel: own ? own.minStockLevel : row.minStockLevel,

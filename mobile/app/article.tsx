@@ -42,9 +42,12 @@ export default function PartFormScreen() {
       cost: numberOf(values, "cost"),
       currency: textOf(values, "currency").toUpperCase(),
     };
-    if (product) await updatePart(product, input);
-    else await createPart(organization.id, input);
-    await done(t(product ? "article.updated" : "article.created"));
+    if (!product) {
+      await createPart(organization.id, input);
+      return done(t("article.created"));
+    }
+    const complete = await updatePart(product, input);
+    await done(t(complete ? "article.updated" : "article.updatedNoLevels"));
   };
 
   return (

@@ -51,6 +51,11 @@ export class KernelApiError extends Error {
     this.name = "KernelApiError";
   }
 
+  /** Vrai quand le serveur ne connaît pas encore cette adresse, à ne pas confondre avec un élément introuvable. */
+  get isMissingRoute() {
+    return /no static resource/i.test(this.message);
+  }
+
   /** Vrai si la même demande peut aboutir plus tard sans être modifiée. */
   get isTransient() {
     return this.status === NO_RESPONSE || this.status === 408 || this.status === 429 || this.status >= 500;

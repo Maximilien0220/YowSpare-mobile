@@ -3,6 +3,9 @@ const trimSlash = (value: string) => value.replace(/\/+$/, "");
 /** Serveur de YowSpare, le même que celui du site. */
 export const SERVER_URL = trimSlash(process.env.EXPO_PUBLIC_SERVER_URL || "https://spare.yowyob.com");
 
+/** KSM, où se créent les comptes, les organisations et les abonnements. */
+export const KSM_URL = "https://ksm.yowyob.com/espace";
+
 /**
  * "serveur" : l'application passe par le serveur de YowSpare, qui ajoute lui-même sa clé.
  * "sso" : elle passe par Yowyob One ID et appelle le noyau directement. Ce mode demande que le client

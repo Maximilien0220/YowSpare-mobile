@@ -4,7 +4,7 @@ import { bindSession, kernelFetch, KernelApiError, setTransport, type KernelCont
 import { LOGIN_MODE } from "@/config";
 import { clearTokens, readTokens, saveTokens, type StoredTokens } from "@/storage/authStorage";
 import { confirmCode, findWorkspaces, firstOwnedOrganization, openWorkspace, refreshSession } from "./password";
-import { grantOf, mustEnableMfa, permissionsOf, pickAgency, readClaims } from "./rules";
+import { grantOf, isOwner, mustEnableMfa, OWNER, permissionsOf, pickAgency, readClaims } from "./rules";
 import { refreshTokens, requestTokens } from "./sso";
 import type { AuthorizeOptions } from "./oauth";
 import type { Agency, LoginSession, Organization, SwitchResponse, TokenResponse, User, WorkContext, Workspace } from "./types";
@@ -111,7 +111,8 @@ const followContext = async (next: TokenResponse) => {
   const { profile } = useSession.getState();
   if (!profile) return;
   const granted = permissionsOf(next.access_token);
-  const permissions = granted.length ? granted : profile.permissions;
+  const owner = profile.permissions.includes(OWNER) ? [OWNER] : [];
+  const permissions = granted.length ? [...granted, ...owner] : profile.permissions;
   if (next.organization_id && next.organization_id !== profile.organization.id) {
     await saveProfile(await loadProfile(next));
   } else if (next.agency_id && next.agency_id !== profile.agencyId) {
@@ -136,6 +137,7 @@ type OrganizationResponse = {
   longName?: string;
   legalName?: string;
   code?: string;
+  businessActorId?: string;
 };
 
 type AgencyResponse = { id: string; name?: string; shortName?: string; code?: string; isHeadquarter?: boolean; active?: boolean };
@@ -178,7 +180,7 @@ async function loadProfile(granted: TokenResponse): Promise<Profile> {
     },
     agencies,
     agencyId,
-    permissions: permissionsOf(granted.access_token),
+    permissions: [...permissionsOf(granted.access_token), ...(isOwner(user, organization) ? [OWNER] : [])],
   };
 }
 
@@ -207,7 +209,7 @@ export async function signIn(options: AuthorizeOptions = {}): Promise<boolean> {
 
 async function openSession(granted: TokenResponse, authorities: string[] = []) {
   const profile = await loadProfile(granted);
-  if (!profile.permissions.length) profile.permissions = authorities;
+  profile.permissions = [...new Set([...profile.permissions, ...authorities])];
   tokens = storedTokens(granted.access_token, granted.refresh_token, granted.expires_in);
   await saveTokens(tokens);
   await AsyncStorage.multiRemove([ASK_PASSWORD_KEY]);

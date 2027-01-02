@@ -5,7 +5,7 @@ import { isToApprove, nextOrderStatus, receivedByLine } from "../src/features/pu
 import { issueReference, remainingToIssue, returnable, returnReference } from "../src/features/requests/rules";
 import { adjustmentOf, byShelf, parseCount } from "../src/features/inventory/rules";
 import { authorizeUrl, CallbackError, readCallback } from "../src/features/session/oauth";
-import { can, grantOf, mustEnableMfa, permissionsOf, pickAgency, workspacesOf } from "../src/features/session/rules";
+import { can, grantOf, isOwner, OWNER, mustEnableMfa, permissionsOf, pickAgency, workspacesOf } from "../src/features/session/rules";
 
 test("état du stock : le seuil minimal est inclus", () => {
   assert.equal(stockState(0, 5), "out");
@@ -83,6 +83,13 @@ test("droits lus dans le jeton", () => {
   assert.equal(can(permissionsOf(token), "inventory:write"), false);
   assert.equal(can([], "inventory:write"), true);
   assert.equal(can(["ROLE_TECHNICIAN"], "inventory:write"), true);
+  // Modifier suppose de lire, mais pas l'inverse. Voir les rôles ne fait pas un administrateur.
+  assert.equal(can(["inventory:write"], "inventory:read"), true);
+  assert.equal(can(["administration:roles:read"], "inventory:write"), false);
+  assert.equal(can(["inventory:read", "tenant:admin"], "products:write"), true);
+  assert.equal(can(["inventory:read", OWNER], "products:write"), true);
+  assert.equal(isOwner({ actorId: "AB-1" }, { businessActorId: "ab-1" }), true);
+  assert.equal(isOwner({}, {}), false);
   assert.equal(can(["ROLE_ORGANIZATION_ADMIN#x"], "inventory:write"), true);
 });
 

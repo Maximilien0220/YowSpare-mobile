@@ -74,25 +74,49 @@ export async function createPart(organizationId: string, input: PartInput) {
   });
 }
 
-/** Le nom et la référence appartiennent au catalogue. Les seuils, le coût et la catégorie, à YowSpare. */
-export async function updatePart(product: Product, input: PartInput) {
+/**
+ * Le nom et la référence appartiennent au catalogue. Les seuils, le coût et la catégorie, à YowSpare.
+ * Un noyau plus ancien ne connaît pas ces réglages : le coût et la catégorie passent alors par le
+ * catalogue, et les seuils ne peuvent pas changer. Renvoie faux dans ce cas, si l'on voulait les changer.
+ */
+export async function updatePart(product: Product, input: PartInput): Promise<boolean> {
   await kernelFetch(`/api/product-core/products/${enc(product.id)}`, {
     method: "PUT",
     body: { name: input.name, globalCode: input.sku, shortDescription: input.description ?? "" },
   });
   const path = `/api/spare/items/${enc(product.id)}/settings`;
-  const current = await kernelFetch<{ salePrice?: number | null; currency?: string | null } | null>(path);
-  await kernelFetch(path, {
+  const absent = (error: unknown) => error instanceof KernelApiError && (error.status === 404 || error.isMissingRoute);
+  // Une pièce sans réglages répond aussi « introuvable » : seule l'écriture dit si l'adresse existe.
+  const current = await kernelFetch<{ salePrice?: number | null; currency?: string | null } | null>(path).catch((error: unknown) => {
+    if (absent(error)) return null;
+    throw error;
+  });
+  try {
+    await kernelFetch(path, {
+      method: "PUT",
+      body: {
+        categoryId: input.category?.id ?? null,
+        minStockLevel: input.min,
+        maxStockLevel: input.max,
+        standardCost: input.cost,
+        salePrice: current?.salePrice ?? null,
+        currency: input.currency || current?.currency || null,
+      },
+    });
+    return true;
+  } catch (error) {
+    if (!absent(error)) throw error;
+  }
+  await kernelFetch(`/api/product-core/sellable-products/${enc(product.id)}`, {
     method: "PUT",
     body: {
-      categoryId: input.category?.id ?? null,
-      minStockLevel: input.min,
-      maxStockLevel: input.max,
-      standardCost: input.cost,
-      salePrice: current?.salePrice ?? null,
-      currency: input.currency || current?.currency || null,
+      unitPrice: product.salePrice ?? Math.max(input.cost ?? 0.01, 0.01),
+      cost: input.cost ?? undefined,
+      currency: input.currency,
+      categoryCode: input.category?.code ?? product.categoryCode,
     },
   });
+  return input.min === (product.minStockLevel ?? null) && input.max === (product.maxStockLevel ?? null);
 }
 
 /** Une pièce n'est jamais effacée : elle est suspendue, et son historique reste. */

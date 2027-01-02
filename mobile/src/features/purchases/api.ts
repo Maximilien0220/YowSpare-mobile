@@ -38,6 +38,7 @@ export type Supplier = {
   enabled?: boolean;
   active?: boolean;
   segment?: string;
+  notes?: string;
 };
 
 export const useSuppliers = () => {
@@ -49,10 +50,10 @@ export const useSuppliers = () => {
   });
 };
 
-export type SupplierInput = { name: string; enabled: boolean; notes?: string };
+export type SupplierInput = { name: string; enabled: boolean; notes?: string; phone?: string; email?: string };
 
-const supplierBody = ({ name, enabled, notes }: SupplierInput, code: string) => ({
-  code, name, longName: name, enabled, prospect: false, type: "COMPANY", segment: notes,
+const supplierBody = ({ name, enabled, notes, phone, email }: SupplierInput, code: string) => ({
+  code, name, longName: name, enabled, prospect: false, type: "COMPANY", segment: notes, notes, phoneNumber: phone, email,
 });
 
 export const createSupplier = (organizationId: string, input: SupplierInput) =>

@@ -23,6 +23,7 @@ export const useText = () => {
     number: (value: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value),
     date: (value: string) => new Date(value).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }),
     dateTime: (value: string) =>
+      value.length === 10 ? new Date(value).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }) :
       new Date(value).toLocaleString(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }),
     time: (value: number) => new Date(value).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }),
   };
@@ -35,6 +36,7 @@ export const errorText = (t: Translate, error: unknown) => {
   if (error.status === NO_RESPONSE || error.status >= 502) return t("error.network");
   if (error.status === 401) return t("error.expired");
   if (error.status === 429) return t("error.quota");
+  if (error.isMissingRoute) return t("error.notOpen");
   // Pour le plan, un droit manquant ou une donnée refusée, le noyau explique lui-même la cause.
   if (error.message) return error.message;
   if (error.status === 402) return t("error.plan");

@@ -28,7 +28,7 @@ export default function EmployeeScreen() {
 
   const employee = employees.data?.find((candidate) => candidate.id === id);
   if (employee) {
-    // Le noyau n'offre pas de modification ici : comme sur le site, on consulte ou on retire.
+    // Comme sur le site : on consulte ou on retire.
     const removable = can(permissions, "hrm:employee:terminate") && employee.userId !== user.id;
     return (
       <>

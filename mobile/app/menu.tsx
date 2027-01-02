@@ -1,5 +1,6 @@
 import { useRouter, type Href } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
+import { KSM_URL } from "@/config";
 import { can } from "@/features/session/rules";
 import { useSession } from "@/features/session/store";
 import { useProfile } from "@/features/session/useProfile";
@@ -67,7 +68,7 @@ export default function MenuScreen() {
             ))}
             {group.title === "menu.organization" && !demo ? (
               // L'abonnement se paie sur KSM : une application mobile ne doit pas encaisser elle-même.
-              <Row title={t("menu.subscription")} leading={<Icon name="credit-card-outline" />} trailing={<Icon name="open-in-new" size={20} />} onPress={() => void WebBrowser.openBrowserAsync("https://ksm.yowyob.com/espace")} />
+              <Row title={t("menu.subscription")} leading={<Icon name="credit-card-outline" />} trailing={<Icon name="open-in-new" size={20} />} onPress={() => void WebBrowser.openBrowserAsync(KSM_URL)} />
             ) : null}
           </Section>
         ) : null;
