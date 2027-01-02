@@ -5,7 +5,7 @@ import { searchLines } from "@/features/stock/rules";
 import { useStockLines } from "@/features/stock/useStockLines";
 import { errorText, useText } from "@/i18n";
 import { createStyles, fonts, useTheme, type Colors } from "@/theme";
-import { Choices, Icon, Message, QueryState } from "@/ui/kit";
+import { Choices, Icon, Message, QueryState, Row } from "@/ui/kit";
 import { StatusStrip } from "@/ui/status";
 import { StockRow } from "@/ui/stock";
 
@@ -68,6 +68,8 @@ export default function StockScreen() {
         ListHeaderComponent={
           levels.error && !levels.data && products.data ? (
             <Message tone="danger" text={errorText(t, levels.error)} action={{ label: t("common.retry"), onPress: () => void levels.refetch() }} />
+          ) : filter === "all" && !search && lines.length ? (
+            <Row title={t("count.title")} leading={<Icon name="clipboard-check-outline" />} onPress={() => router.push("/inventaire")} />
           ) : undefined
         }
         ListEmptyComponent={

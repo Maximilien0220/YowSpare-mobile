@@ -10,7 +10,7 @@ import { useStockLines } from "@/features/stock/useStockLines";
 import { useText } from "@/i18n";
 import { imageSource } from "@/kernel/kernelClient";
 import { createStyles, type Colors } from "@/theme";
-import { Button, Fact, Message, Page, QueryState, Section, Text } from "@/ui/kit";
+import { Button, Fact, Icon, Message, Page, QueryState, Row, Section, Text } from "@/ui/kit";
 import { StatusStrip } from "@/ui/status";
 import { Gauge, ShelfLabel, stateTone } from "@/ui/stock";
 
@@ -97,6 +97,13 @@ export default function PartScreen() {
           value={typeof product.defaultCostPrice === "number" ? [format.number(product.defaultCostPrice), product.currency].filter(Boolean).join(" ") : undefined}
         />
       </View>
+
+      {canMove ? (
+        <Section title={t("part.more")}>
+          <Row title={t("return.title")} leading={<Icon name="keyboard-return" />} onPress={() => router.push({ pathname: "/retour", params: { piece: id } })} />
+          <Row title={t("count.part")} leading={<Icon name="clipboard-check-outline" />} onPress={() => router.push({ pathname: "/comptage", params: { piece: id } })} />
+        </Section>
+      ) : null}
 
       <Section title={t("part.history")}>
         <QueryState query={movements} />

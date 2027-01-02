@@ -130,6 +130,10 @@ export const useLocations = () => {
   });
 };
 
+/** Solde lu à l'instant sur le serveur, sans passer par le dernier relevé. */
+export const readOnHand = async (organizationId: string, agencyId: string, productId: string) =>
+  Number((await loadBalance(organizationId, agencyId, productId)).onHandQuantity ?? 0);
+
 export const useBalance = (productId: string) => {
   const { organization, agencyId } = useProfile();
   return useQuery({

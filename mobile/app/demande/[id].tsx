@@ -2,7 +2,7 @@ import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { approveRequest, issueRequest, IssueWaitingError, rejectRequest, useDepartments, useRequests } from "@/features/requests/api";
-import { remainingToIssue, requestStatus } from "@/features/requests/rules";
+import { remainingToIssue, requestStatus, returnable } from "@/features/requests/rules";
 import { can } from "@/features/session/rules";
 import { useProfile } from "@/features/session/useProfile";
 import { useStockLines } from "@/features/stock/useStockLines";
@@ -72,6 +72,8 @@ export default function RequestScreen() {
       )
     ) : status === "APPROVED" && can(permissions, "inventory:write") ? (
       <Button grow label={t("request.issue")} busy={busy === "issue"} disabled={missing} onPress={() => void issue()} />
+    ) : returnable(request).length && can(permissions, "inventory:write") ? (
+      <Button grow kind="outline" label={t("return.parts")} onPress={() => router.push({ pathname: "/retour", params: { demande: id } })} />
     ) : undefined;
 
   return (
@@ -94,6 +96,7 @@ export default function RequestScreen() {
               title={line?.product.name ?? item.productId.slice(0, 8).toUpperCase()}
               detail={[
                 item.quantityIssued ? t("request.issued", { quantity: format.number(Number(item.quantityIssued)) }) : null,
+                item.quantityReturned ? t("return.done", { quantity: format.number(Number(item.quantityReturned)) }) : null,
                 typeof line?.quantity === "number" ? t("request.inStock", { quantity: format.number(line.quantity) }) : null,
               ]
                 .filter(Boolean)

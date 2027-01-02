@@ -40,6 +40,8 @@ export const orderStatus = (order: PurchaseOrder) => (order.status || "DRAFT").t
 
 export const isReceivable = (order: PurchaseOrder) => RECEIVABLE.includes(orderStatus(order));
 
+export const isToApprove = (order: PurchaseOrder) => orderStatus(order) === "DRAFT";
+
 export const orderedQuantity = (line: OrderLine) => Number(line.qty ?? line.orderedQty ?? 0);
 
 /** Quantité déjà reçue par ligne de commande, bordereaux rejetés exclus. */
@@ -65,7 +67,7 @@ export const nextOrderStatus = (
     ? "RECEIVED"
     : "PARTIAL";
 
-const ORDER = ["PARTIAL", "CONFIRMED", "SENT", "DRAFT", "RECEIVED", "CANCELLED"];
+const ORDER = ["DRAFT", "PARTIAL", "CONFIRMED", "SENT", "RECEIVED", "CANCELLED"];
 
 export const sortOrders = (orders: PurchaseOrder[]) => {
   const rank = (order: PurchaseOrder) => {

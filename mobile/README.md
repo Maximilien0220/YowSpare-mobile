@@ -14,9 +14,10 @@ Les règles à respecter sont dans [docs/conditions-application-mobile.md](docs/
 - Accueil : ce qui demande une action dans l'agence, puis les pièces à réapprovisionner.
 - Stock : recherche, filtres, fiche de pièce, emplacement, seuils et historique.
 - Scanner : code-barres ou référence, vers la fiche de la pièce.
-- Mouvements : entrée, sortie et transfert, y compris sans réseau.
-- Demandes de matériel : création, approbation, refus, remise des pièces.
-- Achats : commandes, réception partielle ou complète, entrée en stock, fournisseurs.
+- Mouvements : entrée, sortie, transfert et retour d'atelier, y compris sans réseau.
+- Inventaire physique : comptage dans l'ordre des rayons, écart corrigé par un mouvement de stock.
+- Demandes de matériel : création, approbation, refus, remise et retour des pièces.
+- Achats : approbation ou refus des commandes, réception partielle ou complète, entrée en stock, fournisseurs.
 - Compte : agence, organisation, langue (français, anglais), affichage clair ou sombre.
 
 ## Démarrer

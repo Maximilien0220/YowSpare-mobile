@@ -21,6 +21,10 @@ export const useReceipts = () => {
   });
 };
 
+/** Approuver une commande l'envoie au fournisseur, la refuser l'annule : mêmes états que sur le site. */
+export const decideOrder = (id: string, status: "SENT" | "CANCELLED") =>
+  kernelFetch<PurchaseOrder>(`/api/spare/purchase-orders/${enc(id)}/status`, { method: "PATCH", body: { status } });
+
 export type Supplier = {
   id: string;
   displayName?: string;

@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildStockLines, findByCode, parseQuantity, searchLines, stockState } from "../src/features/stock/rules";
-import { nextOrderStatus, receivedByLine } from "../src/features/purchases/rules";
-import { issueReference, remainingToIssue } from "../src/features/requests/rules";
+import { isToApprove, nextOrderStatus, receivedByLine } from "../src/features/purchases/rules";
+import { issueReference, remainingToIssue, returnable, returnReference } from "../src/features/requests/rules";
+import { adjustmentOf, byShelf, parseCount } from "../src/features/inventory/rules";
 import { authorizeUrl, CallbackError, readCallback } from "../src/features/session/oauth";
 import { can, grantOf, mustEnableMfa, permissionsOf, pickAgency, workspacesOf } from "../src/features/session/rules";
 
@@ -111,4 +112,31 @@ test("double vérification exigée des seuls administrateurs", () => {
   assert.equal(mustEnableMfa({ mfaEnabled: false, authorities: ["ROLE_TENANT_ADMIN#abc"] }), true);
   assert.equal(mustEnableMfa({ mfaEnabled: true, authorities: ["ROLE_TENANT_ADMIN"] }), false);
   assert.equal(mustEnableMfa({ mfaEnabled: false, authorities: ["ROLE_TECHNICIAN"] }), false);
+});
+
+test("retour : seulement ce qui a été remis et n'est pas revenu", () => {
+  const request = { id: "aaaaaaaa-0000-4000-8000-1234567890ab", status: "ISSUED", items: [{ productId: "p-1", quantityIssued: 5, quantityReturned: 2 }, { productId: "p-2", quantityIssued: 1, quantityReturned: 1 }] };
+  assert.deepEqual(returnable(request), [{ productId: "p-1", alreadyReturned: 2, quantity: 3 }]);
+  assert.deepEqual(returnable({ ...request, status: "CLOSED" }), []);
+  const [item] = returnable(request);
+  assert.notEqual(returnReference(request.id, item!), returnReference(request.id, { ...item!, alreadyReturned: 3 }));
+});
+
+test("inventaire : l'écart devient une entrée ou une sortie", () => {
+  assert.deepEqual(adjustmentOf(42, 40), { type: "OUT", quantity: 2 });
+  assert.deepEqual(adjustmentOf(0.1, 0.3), { type: "IN", quantity: 0.2 });
+  assert.equal(adjustmentOf(7, 7), null);
+  assert.equal(parseCount("0"), 0);
+  assert.equal(parseCount("2,5"), 2.5);
+  assert.equal(parseCount(" "), null);
+});
+
+test("inventaire : les pièces suivent l'ordre des rayons", () => {
+  const line = (id: string, bin?: string) => ({ product: { id }, quantity: 1, bin, state: "ok" as const });
+  assert.deepEqual(byShelf([line("a"), line("b", "A-10-1"), line("c", "A-02-1")]).map((item) => item.product.id), ["c", "b", "a"]);
+});
+
+test("commandes : seuls les brouillons attendent une approbation", () => {
+  assert.equal(isToApprove({ id: "1" }), true);
+  assert.equal(isToApprove({ id: "1", status: "sent" }), false);
 });

@@ -35,6 +35,24 @@ const shortId = (id: string) => id.replace(/-/g, "").slice(-12);
 export const issueReference = (request: MaterialRequest, item: { productId: string; alreadyIssued: number }) =>
   `YSR-${shortId(request.id)}-${shortId(item.productId)}-${item.alreadyIssued}`.toUpperCase();
 
+/** Ce qui a été remis et n'est pas encore revenu. Une demande clôturée ou refusée n'accepte plus de retour. */
+export const returnable = (request: MaterialRequest) =>
+  ["CLOSED", "REJECTED"].includes(requestStatus(request))
+    ? []
+    : (request.items ?? [])
+        .map((item) => ({
+          productId: item.productId,
+          alreadyReturned: Number(item.quantityReturned ?? 0),
+          quantity: Number(item.quantityIssued ?? 0) - Number(item.quantityReturned ?? 0),
+        }))
+        .filter((item) => item.quantity > 0);
+
+export type ReturnItem = { productId: string; alreadyReturned: number; quantity: number };
+
+/** Change avec la quantité déjà rendue : un second retour de la même pièce est bien un nouveau mouvement. */
+export const returnReference = (requestId: string, item: ReturnItem) =>
+  `YSB-${shortId(requestId)}-${shortId(item.productId)}-${item.alreadyReturned}`.toUpperCase();
+
 const ORDER = ["PENDING", "APPROVED", "ISSUED", "PARTIALLY_ISSUED", "RETURNED", "CLOSED", "REJECTED"];
 
 export const sortRequests = (requests: MaterialRequest[]) => {

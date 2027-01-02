@@ -9,6 +9,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { onlineManager } from "@tanstack/react-query";
 import { flushOutbox, loadOutbox, onMovementConfirmed } from "@/features/movements/store";
 import { restoreSession, useSession } from "@/features/session/store";
+import { loadCounts } from "@/features/inventory/store";
 import { useText } from "@/i18n";
 import { CACHE_MAX_AGE, persister, queryClient, refreshStock, setAppActive } from "@/query";
 import { fonts, useTheme } from "@/theme";
@@ -60,7 +61,7 @@ function Navigation() {
 
   // Chaque personne, dans chaque organisation, a sa propre file d'envoi.
   useEffect(() => {
-    if (signedIn) void loadOutbox().then(flushOutbox);
+    if (signedIn) void Promise.all([loadOutbox().then(flushOutbox), loadCounts()]);
     else queryClient.clear();
   }, [signedIn, owner]);
 
@@ -98,6 +99,9 @@ function Navigation() {
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="piece/[id]" options={{ title: "" }} />
           <Stack.Screen name="mouvement" options={{ title: "" }} />
+          <Stack.Screen name="retour" options={{ title: t("return.title") }} />
+          <Stack.Screen name="inventaire" options={{ title: t("count.title") }} />
+          <Stack.Screen name="comptage" options={{ title: t("count.part") }} />
           <Stack.Screen name="demande/[id]" options={{ title: "" }} />
           <Stack.Screen name="demande/nouvelle" options={{ title: t("request.new") }} />
           <Stack.Screen name="commande/[id]" options={{ title: "" }} />

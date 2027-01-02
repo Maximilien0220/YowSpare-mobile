@@ -3,7 +3,7 @@ import { useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { useOutbox } from "@/features/movements/store";
 import { useOrders } from "@/features/purchases/api";
-import { isReceivable } from "@/features/purchases/rules";
+import { isReceivable, isToApprove } from "@/features/purchases/rules";
 import { useRequests } from "@/features/requests/api";
 import { requestStatus } from "@/features/requests/rules";
 import { useProfile } from "@/features/session/useProfile";
@@ -31,12 +31,13 @@ export default function HomeScreen() {
   const out = short.filter((line) => line.state === "out").length;
   const withStatus = (status: string) => requests.data?.filter((request) => requestStatus(request) === status).length;
 
-  const tasks: { name: "outbox" | "out" | "low" | "pending" | "approved" | "receivable"; count: number | undefined; href: Href; urgent?: boolean }[] = [
+  const tasks: { name: "outbox" | "out" | "low" | "pending" | "approved" | "orders" | "receivable"; count: number | undefined; href: Href; urgent?: boolean }[] = [
     { name: "outbox", count: waiting || undefined, href: "/envois", urgent: true },
     { name: "out", count: stock.levels.data ? out : undefined, href: "/stock?filtre=out", urgent: out > 0 },
     { name: "low", count: stock.levels.data ? short.length - out : undefined, href: "/stock?filtre=low" },
     { name: "pending", count: withStatus("PENDING"), href: "/demandes" },
     { name: "approved", count: withStatus("APPROVED"), href: "/demandes" },
+    { name: "orders", count: orders.data?.filter(isToApprove).length, href: "/achats" },
     { name: "receivable", count: orders.data?.filter(isReceivable).length, href: "/achats" },
   ];
 

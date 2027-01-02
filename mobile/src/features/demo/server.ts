@@ -194,6 +194,18 @@ const answer = (method: string, path: string, search: URLSearchParams, body: Jso
     }
     return ok(request);
   }
+  if ((match = path.match(/material-requests\/([^/]+)\/return$/))) {
+    const request = state.requests.find((candidate) => candidate.id === match![1]);
+    if (!request) return refuse(404, "Demande introuvable.");
+    const returned = new Map((body.items as { productId: string; quantity: number }[]).map((item) => [item.productId, item.quantity]));
+    const items = (request.items as Json[]).map((item) => ({
+      ...item, quantityReturned: Number(item.quantityReturned ?? 0) + (returned.get(item.productId as string) ?? 0),
+    }) as Json);
+    request.items = items;
+    if (items.every((item) => Number(item.quantityReturned) >= Number(item.quantityIssued ?? 0))) request.status = "RETURNED";
+    request.updatedAt = new Date().toISOString();
+    return ok(request);
+  }
   if (path === "/api/spare/purchase-orders") return ok(state.orders);
   if ((match = path.match(/purchase-orders\/([^/]+)\/status$/))) {
     const order = state.orders.find((candidate) => candidate.id === match![1]);

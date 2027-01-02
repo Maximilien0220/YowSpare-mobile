@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { FlatList, StyleSheet, View } from "react-native";
 import { useOrders } from "@/features/purchases/api";
-import { isReceivable, orderStatus, sortOrders } from "@/features/purchases/rules";
+import { isReceivable, isToApprove, orderStatus, sortOrders } from "@/features/purchases/rules";
 import { statusText, useText } from "@/i18n";
 import { createStyles, type Colors } from "@/theme";
 import { Icon, Message, QueryState, Row, Text } from "@/ui/kit";
@@ -28,7 +28,7 @@ export default function OrdersScreen() {
             detail={[item.poNumber, item.expectedAt && isReceivable(item) ? t("order.expected", { date: format.date(item.expectedAt) }) : null].filter(Boolean).join(", ")}
             onPress={() => router.push(`/commande/${item.id}`)}
           >
-            <Text variant="small" style={styles.status} tone={isReceivable(item) ? "accent" : orderStatus(item) === "CANCELLED" ? "danger" : "muted"}>
+            <Text variant="small" style={styles.status} tone={isReceivable(item) || isToApprove(item) ? "accent" : orderStatus(item) === "CANCELLED" ? "danger" : "muted"}>
               {statusText(t, "order", orderStatus(item))}
             </Text>
           </Row>
